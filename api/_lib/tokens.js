@@ -27,10 +27,26 @@ export function createConfirmationToken() {
   return { token, hash: hashToken(token), expiresAt: expiresAt.toISOString() };
 }
 
-/** URL assoluto della CTA, da inserire nell'email. */
+/** Radice del sito, senza barra finale. */
+function baseUrl() {
+  return (process.env.PUBLIC_SITE_URL || '').replace(/\/+$/, '');
+}
+
+/**
+ * URL della pagina con l'offerta: è il link che il cliente riceve via email.
+ * La cifra non viaggia più nel messaggio, si legge qui insieme alla
+ * spiegazione e al pulsante di consenso.
+ */
+export function offerUrl(token) {
+  return `${baseUrl()}/offerta?token=${encodeURIComponent(token)}`;
+}
+
+/**
+ * URL della vecchia pagina di conferma, servita direttamente dalla funzione.
+ * Resta valido per le email inviate prima della pagina offerta.
+ */
 export function confirmationUrl(token) {
-  const base = (process.env.PUBLIC_SITE_URL || '').replace(/\/+$/, '');
-  return `${base}/api/lead-confirm?token=${encodeURIComponent(token)}`;
+  return `${baseUrl()}/api/lead-confirm?token=${encodeURIComponent(token)}`;
 }
 
 /** I token sono opachi ma controlliamo comunque la forma prima di interrogare il database. */

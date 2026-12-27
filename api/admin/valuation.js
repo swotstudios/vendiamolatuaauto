@@ -12,16 +12,17 @@
  * può ritentare: lo stato `warm` significa "il cliente ha ricevuto la stima",
  * quindi non va impostato se l'email non è partita.
  *
- * L'email contiene la CTA "Sì, voglio essere contattato", che porta a
- * /api/lead-confirm e fa passare la lead da warm a hot. Il token viene
- * rigenerato a ogni invio: vale sempre e solo il link dell'ultima email.
+ * L'email non contiene la cifra: annuncia che la valutazione è pronta e porta
+ * alla pagina /offerta, dove il cliente legge il valore insieme alla
+ * spiegazione e trova il pulsante che fa passare la lead da warm a hot.
+ * Il token viene rigenerato a ogni invio: vale sempre e solo l'ultima email.
  */
 
 import { db, HttpError } from '../_lib/supabase.js';
 import { requireAdmin } from '../_lib/auth.js';
 import { sendEmail, isEmailConfigured } from '../_lib/resend.js';
 import { valuationEmail } from '../_lib/emailTemplates.js';
-import { createConfirmationToken, confirmationUrl } from '../_lib/tokens.js';
+import { createConfirmationToken, offerUrl } from '../_lib/tokens.js';
 import { sendJson, sendError, readJsonBody, requireMethod } from '../_lib/http.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -129,7 +130,7 @@ export default async function handler(req, res) {
     // 2. Invio dell'email al cliente.
     const message = valuationEmail(
       { ...current, valuation_amount: value },
-      confirmationUrl(confirmation.token),
+      offerUrl(confirmation.token),
     );
     let sent;
     try {

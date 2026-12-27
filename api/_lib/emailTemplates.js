@@ -4,6 +4,14 @@
  * Le email vanno scritte con stili inline e struttura a tabella: i client di
  * posta ignorano larga parte del CSS moderno. La palette segue quella della
  * landing (navy #0F2D52, oro #C9A227).
+ *
+ * L'email di valutazione **non contiene la cifra**: è una notifica che porta
+ * alla pagina /offerta, dove il valore arriva insieme alla spiegazione di come
+ * è stato calcolato e al pulsante di consenso. Un numero letto da solo, senza
+ * contesto, chiude la conversazione prima che cominci.
+ *
+ * Per non somigliare a un'esca, il messaggio resta comunque riconoscibile:
+ * nome della persona, la sua auto e quando ha fatto la richiesta.
  */
 
 const NAVY = '#0F2D52';
@@ -13,10 +21,9 @@ const MUTED = '#5B6875';
 const BORDER = '#DCE2EA';
 const CARD_BG = '#F4F6F9';
 
-const euro = (amount) =>
-  new Intl.NumberFormat('it-IT', {
-    style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
-  }).format(amount);
+const dataLunga = new Intl.DateTimeFormat('it-IT', {
+  day: 'numeric', month: 'long', year: 'numeric',
+});
 
 const escapeHtml = (value) =>
   String(value ?? '')
@@ -30,33 +37,42 @@ function vehicleLabel(lead) {
     .filter(Boolean).join(' ') || 'la tua auto';
 }
 
+/** "3 dicembre 2026", se la data di arrivo della richiesta è nota. */
+function quandoRichiesta(lead) {
+  const quando = lead.created_at;
+  if (!quando) return null;
+  const d = new Date(quando);
+  return Number.isNaN(d.getTime()) ? null : dataLunga.format(d);
+}
+
 /**
- * Email con la valutazione indicativa.
+ * Email che annuncia la valutazione pronta e porta alla pagina dell'offerta.
  *
- * Il testo resta allineato a quanto promette la landing: una prima fascia
- * indicativa, senza vincoli, con il passo successivo lasciato al cliente.
+ * @param {object} lead     riga di `leads`
+ * @param {string} offerUrl indirizzo assoluto della pagina /offerta col token
  */
-export function valuationEmail(lead, confirmUrl) {
+export function valuationEmail(lead, offerUrl) {
   const firstName = lead.first_name ? escapeHtml(lead.first_name) : 'Ciao';
-  const vehicle = escapeHtml(vehicleLabel(lead));
-  const amount = euro(Number(lead.valuation_amount));
-  const km = lead.vehicle_km === null || lead.vehicle_km === undefined
-    ? null
-    : `${new Intl.NumberFormat('it-IT').format(lead.vehicle_km)} km`;
+  const vehicle = vehicleLabel(lead);
+  const vehicleSafe = escapeHtml(vehicle);
+  const richiestaIl = quandoRichiesta(lead);
 
-  const subject = `La tua valutazione per ${vehicleLabel(lead)}: ${amount}`;
+  const subject = `${vehicle}: la tua valutazione è pronta`;
 
-  const details = [
-    ['Veicolo', vehicleLabel(lead)],
-    ['Chilometraggio', km],
-    ['Targa', lead.vehicle_plate],
-  ].filter(([, value]) => value);
-
-  const detailRows = details.map(([label, value]) => `
+  const riga = (label, value) => `
               <tr>
                 <td style="padding:4px 0;color:${MUTED};font-size:14px;">${escapeHtml(label)}</td>
                 <td style="padding:4px 0;color:${TEXT};font-size:14px;text-align:right;">${escapeHtml(value)}</td>
-              </tr>`).join('');
+              </tr>`;
+
+  const dettagli = [
+    ['Veicolo', vehicle],
+    ['Chilometraggio', lead.vehicle_km === null || lead.vehicle_km === undefined
+      ? null
+      : `${new Intl.NumberFormat('it-IT').format(lead.vehicle_km)} km`],
+    ['Targa', lead.vehicle_plate],
+    ['Richiesta del', richiestaIl],
+  ].filter(([, value]) => value);
 
   const html = `<!DOCTYPE html>
 <html lang="it">
@@ -80,11 +96,11 @@ export function valuationEmail(lead, confirmUrl) {
           </tr>
 
           <tr>
-            <td style="padding:28px 28px 8px;">
+            <td style="padding:28px 28px 0;">
               <p style="margin:0 0 14px;color:${TEXT};font-size:16px;">${firstName},</p>
-              <p style="margin:0 0 22px;color:${TEXT};font-size:15px;line-height:1.6;">
-                abbiamo analizzato i dati di <strong>${vehicle}</strong> che ci hai inviato.
-                Ecco la nostra prima valutazione indicativa:
+              <p style="margin:0 0 20px;color:${TEXT};font-size:15px;line-height:1.6;">
+                abbiamo finito di analizzare i dati di <strong>${vehicleSafe}</strong>
+                e la valutazione è pronta.
               </p>
             </td>
           </tr>
@@ -94,73 +110,42 @@ export function valuationEmail(lead, confirmUrl) {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
                      style="background:${CARD_BG};border:1px solid ${BORDER};border-radius:10px;">
                 <tr>
-                  <td align="center" style="padding:24px 20px;">
-                    <div style="color:${MUTED};font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">
-                      Valutazione indicativa
-                    </div>
-                    <div style="color:${NAVY};font-size:34px;font-weight:700;letter-spacing:-0.02em;">
-                      ${escapeHtml(amount)}
-                    </div>
+                  <td style="padding:16px 20px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                      ${dettagli.map(([label, value]) => riga(label, value)).join('')}
+                    </table>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
 
-          ${details.length ? `
           <tr>
-            <td style="padding:20px 28px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                ${detailRows}
-              </table>
+            <td align="center" style="padding:24px 28px 8px;">
+              <a href="${escapeHtml(offerUrl)}"
+                 style="display:inline-block;background:${GOLD};color:${NAVY};
+                        text-decoration:none;font-size:16px;font-weight:600;
+                        padding:15px 34px;border-radius:50px;">
+                Vedi la tua valutazione
+              </a>
             </td>
-          </tr>` : ''}
+          </tr>
 
           <tr>
-            <td style="padding:22px 28px 0;">
+            <td style="padding:8px 28px 0;">
+              <p style="margin:0 0 14px;color:${MUTED};font-size:14px;line-height:1.6;text-align:center;">
+                Nella pagina trovi la cifra, come ci siamo arrivati e cosa succede
+                se decidi di procedere.
+              </p>
               <p style="margin:0 0 14px;color:${TEXT};font-size:15px;line-height:1.6;">
-                È una stima basata sulle informazioni che ci hai fornito, senza alcun
-                impegno da parte tua. Il valore definitivo può variare dopo che un
-                nostro partner ha visto l'auto di persona.
+                Non sei vincolato a nulla: sei tu a scegliere se andare avanti,
+                dopo aver visto la valutazione.
               </p>
             </td>
           </tr>
 
-          ${confirmUrl ? `
           <tr>
-            <td style="padding:8px 28px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                     style="border-top:1px solid ${BORDER};">
-                <tr><td style="height:22px;"></td></tr>
-                <tr>
-                  <td style="color:${TEXT};font-size:15px;line-height:1.6;">
-                    Se questa valutazione è compatibile con le tue aspettative e vuoi
-                    procedere, puoi richiedere gratuitamente il contatto con un nostro
-                    partner della tua zona.
-                  </td>
-                </tr>
-                <tr>
-                  <td align="center" style="padding:20px 0 12px;">
-                    <a href="${escapeHtml(confirmUrl)}"
-                       style="display:inline-block;background:${GOLD};color:${NAVY};
-                              text-decoration:none;font-size:16px;font-weight:600;
-                              padding:14px 30px;border-radius:50px;">
-                      Sì, voglio essere contattato
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="color:${MUTED};font-size:13px;line-height:1.6;">
-                    Nessun obbligo di vendita. Il partner potrà valutare direttamente
-                    la tua auto e formulare un'eventuale proposta.
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>` : ''}
-
-          <tr>
-            <td style="padding:22px 28px 28px;">
+            <td style="padding:14px 28px 28px;">
               <p style="margin:0;color:${MUTED};font-size:14px;line-height:1.6;">
                 A presto,<br>Il team di Vendiamolatuaauto.com
               </p>
@@ -169,9 +154,14 @@ export function valuationEmail(lead, confirmUrl) {
 
           <tr>
             <td style="background:${CARD_BG};padding:16px 28px;border-top:1px solid ${BORDER};">
-              <p style="margin:0;color:${MUTED};font-size:12px;line-height:1.5;">
+              <p style="margin:0 0 6px;color:${MUTED};font-size:12px;line-height:1.5;">
                 Ricevi questa email perché hai richiesto una valutazione su
-                vendiamolatuaauto.com. Se non sei stato tu, ignora questo messaggio.
+                vendiamolatuaauto.com${richiestaIl ? ` il ${escapeHtml(richiestaIl)}` : ''}.
+                Se non sei stato tu, ignora questo messaggio.
+              </p>
+              <p style="margin:0;color:${MUTED};font-size:12px;line-height:1.5;">
+                Se il pulsante non funziona, copia questo indirizzo nel browser:<br>
+                <span style="color:${NAVY};word-break:break-all;">${escapeHtml(offerUrl)}</span>
               </p>
             </td>
           </tr>
@@ -186,30 +176,22 @@ export function valuationEmail(lead, confirmUrl) {
   const text = [
     `${lead.first_name || 'Ciao'},`,
     '',
-    `abbiamo analizzato i dati di ${vehicleLabel(lead)} che ci hai inviato.`,
-    'Ecco la nostra prima valutazione indicativa:',
+    `abbiamo finito di analizzare i dati di ${vehicle} e la valutazione è pronta.`,
     '',
-    `  ${amount}`,
+    ...dettagli.map(([label, value]) => `${label}: ${value}`),
     '',
-    ...details.map(([label, value]) => `${label}: ${value}`),
+    'Vedi la tua valutazione:',
+    `  ${offerUrl}`,
     '',
-    'È una stima basata sulle informazioni che ci hai fornito, senza alcun impegno',
-    "da parte tua. Il valore definitivo può variare dopo che un nostro partner ha",
-    "visto l'auto di persona.",
+    'Nella pagina trovi la cifra, come ci siamo arrivati e cosa succede se',
+    'decidi di procedere. Non sei vincolato a nulla: sei tu a scegliere se',
+    'andare avanti, dopo aver visto la valutazione.',
     '',
-    ...(confirmUrl ? [
-      'Se questa valutazione è compatibile con le tue aspettative e vuoi procedere,',
-      'puoi richiedere gratuitamente il contatto con un nostro partner della tua zona:',
-      '',
-      '  Sì, voglio essere contattato:',
-      `  ${confirmUrl}`,
-      '',
-      "Nessun obbligo di vendita. Il partner potrà valutare direttamente la tua auto",
-      "e formulare un'eventuale proposta.",
-      '',
-    ] : []),
     'A presto,',
     'Il team di Vendiamolatuaauto.com',
+    '',
+    '—',
+    `Ricevi questa email perché hai richiesto una valutazione su vendiamolatuaauto.com${richiestaIl ? ` il ${richiestaIl}` : ''}.`,
   ].join('\n');
 
   return { subject, html, text };

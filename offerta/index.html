@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>La tua valutazione · Vendiamolatuaauto.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-primary: #0F2D52;
+    --color-primary-dark: #0A1F3B;
+    --color-accent: #C9A227;
+    --color-accent-dark: #A6841C;
+    --color-text: #1C2733;
+    --color-muted: #5B6875;
+    --color-card-bg: #F4F6F9;
+    --color-border: #DCE2EA;
+    --color-primary-soft: #E7ECF4;
+    --color-green: #2C6E35;
+    --color-green-bg: #EDF6EE;
+    --radius-sm: 10px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
+    --radius-pill: 50px;
+    --shadow-card: 0 4px 18px rgba(15, 45, 82, 0.08);
+    --max-width: 760px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+    color: var(--color-text);
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+    padding: 16px 0;
+  }
+  .site-header img { height: 34px; display: block; }
+
+  /* ---------- Blocco offerta ---------- */
+  .offer {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: #FFFFFF;
+    padding: 40px 0 44px;
+  }
+  .offer h1 {
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .offer .plate {
+    color: #B9C6D8;
+    font-size: 14px;
+    margin: 0 0 26px;
+  }
+  .offer-amount {
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: var(--radius-md);
+    padding: 26px 20px;
+    text-align: center;
+  }
+  .offer-amount .label {
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #B9C6D8;
+    margin-bottom: 6px;
+  }
+  .offer-amount .value {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .offer-amount .note {
+    color: #B9C6D8;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  /* ---------- Pulsante ---------- */
+  .btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius-pill);
+    padding: 17px 24px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background .15s, transform .08s;
+  }
+  .btn-accent { background: var(--color-accent); color: var(--color-primary); }
+  .btn-accent:hover:not(:disabled) { background: var(--color-accent-dark); }
+  .btn-accent:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .65; cursor: default; }
+  .btn-wrap { margin-top: 26px; }
+  .cta-intro {
+    color: #DCE4EF;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+    text-align: center;
+  }
+  .section .cta-intro { color: var(--color-muted); }
+  .btn-sub {
+    text-align: center;
+    font-size: 13px;
+    color: #B9C6D8;
+    margin: 12px 0 0;
+  }
+  .section .btn-sub { color: var(--color-muted); }
+
+  /* ---------- Sezioni ---------- */
+  .section { padding: 44px 0; }
+  .section + .section { border-top: 1px solid var(--color-border); }
+  .section h2 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .section .lead-in {
+    color: var(--color-muted);
+    margin: 0 0 26px;
+    font-size: 15px;
+  }
+
+  /* ---------- Come calcoliamo ---------- */
+  .reasons { display: grid; gap: 14px; }
+  .reason {
+    background: var(--color-card-bg);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+  .reason h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .reason p { margin: 0; color: var(--color-muted); font-size: 14.5px; }
+
+  /* ---------- Dati considerati ---------- */
+  .facts {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-top: 22px;
+  }
+  .fact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 16px;
+    font-size: 14.5px;
+  }
+  .fact + .fact { border-top: 1px solid var(--color-border); }
+  .fact .k { color: var(--color-muted); }
+  .fact .v { font-weight: 500; text-align: right; }
+  .fact .v.good { color: var(--color-green); }
+
+  /* ---------- Cosa succede dopo ---------- */
+  .steps { display: grid; gap: 18px; counter-reset: step; }
+  .step {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .step .num {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h3 { font-size: 16px; font-weight: 600; margin: 4px 0 2px; }
+  .step p { margin: 0; color: var(--color-muted); font-size: 14.5px; }
+
+  /* ---------- FAQ ---------- */
+  .faq-item { border-bottom: 1px solid var(--color-border); }
+  .faq-item:first-child { border-top: 1px solid var(--color-border); }
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 17px 36px 17px 0;
+    text-align: left;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--color-text);
+    cursor: pointer;
+    position: relative;
+  }
+  .faq-q::after {
+    content: '';
+    position: absolute;
+    right: 6px; top: 50%;
+    width: 9px; height: 9px;
+    border-right: 2px solid var(--color-muted);
+    border-bottom: 2px solid var(--color-muted);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform .18s;
+  }
+  .faq-item.open .faq-q::after { transform: translateY(-20%) rotate(-135deg); }
+  .faq-a {
+    display: none;
+    padding: 0 0 18px;
+    color: var(--color-muted);
+    font-size: 14.5px;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ---------- Esito ---------- */
+  .result {
+    background: var(--color-green-bg);
+    border: 1px solid #CFE3D4;
+    border-left: 4px solid var(--color-green);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    margin-top: 22px;
+  }
+  .result h3 { margin: 0 0 4px; font-size: 16px; color: var(--color-green); }
+  .result p { margin: 0; font-size: 14.5px; color: var(--color-text); }
+
+  /* ---------- Stati pagina ---------- */
+  .state {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .state h1 { font-size: 22px; margin: 0 0 10px; }
+  .state p { color: var(--color-muted); margin: 0 auto; max-width: 420px; }
+  .spinner {
+    width: 30px; height: 30px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    background: var(--color-card-bg);
+    border-top: 1px solid var(--color-border);
+    padding: 26px 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+  .site-footer a { color: var(--color-primary); }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 600px) {
+    .offer h1 { font-size: 22px; }
+    .offer-amount .value { font-size: 38px; }
+    .section { padding: 36px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Caricamento / errori -->
+<div class="state" id="stateBox">
+  <div>
+    <div class="spinner" id="stateSpinner"></div>
+    <h1 id="stateTitle" hidden></h1>
+    <p id="stateText" hidden></p>
+  </div>
+</div>
+
+<!-- Pagina offerta -->
+<div id="page" hidden>
+
+  <header class="site-header">
+    <div class="container">
+      <img src="/assets/logo_main.png" alt="Vendiamolatuaauto.com">
+    </div>
+  </header>
+
+  <section class="offer">
+    <div class="container">
+      <h1 id="offerTitle">La nostra offerta per la tua auto</h1>
+      <p class="plate" id="offerPlate" hidden></p>
+
+      <div class="offer-amount">
+        <div class="label">Valutazione</div>
+        <div class="value" id="offerValue">—</div>
+        <div class="note" id="offerNote"></div>
+      </div>
+
+      <div class="btn-wrap" id="ctaWrap">
+        <p class="cta-intro">
+          Clicca il pulsante qui sotto per essere contattato da un partner della tua
+          zona, che fisserà un appuntamento per la visione ed eventuale acquisto
+          della tua auto. Senza alcun obbligo o impegno.
+        </p>
+        <button class="btn btn-accent" type="button" id="ctaButton">
+          Sì, voglio essere contattato
+        </button>
+        <p class="btn-sub">Decidi tu dopo aver parlato con il partner.</p>
+      </div>
+
+      <div class="result" id="resultBox" hidden>
+        <h3 id="resultTitle"></h3>
+        <p id="resultText"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Come siamo arrivati a questa cifra</h2>
+      <p class="lead-in">La valutazione tiene conto di tre fattori.</p>
+
+      <div class="reasons">
+        <div class="reason">
+          <h3>Acquisto immediato</h3>
+          <p>Non è un prezzo da annuncio fra privati: è quanto un professionista
+             è disposto a riconoscerti subito, senza attese, senza visite di
+             curiosi e senza il rischio che la trattativa salti.</p>
+        </div>
+        <div class="reason">
+          <h3>Condizioni di mercato</h3>
+          <p>Quanto è richiesto oggi il tuo modello, in quella motorizzazione e
+             in quell'anno, e a che velocità si vende nella zona in cui ti trovi.</p>
+        </div>
+        <div class="reason">
+          <h3>Stato del veicolo</h3>
+          <p>Chilometraggio, anno di immatricolazione, manutenzione documentata
+             e quanto ci hai dichiarato nel questionario.</p>
+        </div>
+      </div>
+
+      <div class="facts" id="factsBox" hidden></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Cosa succede se accetti</h2>
+      <p class="lead-in">Tre passaggi, senza impegno fino alla fine.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h3>Ti contatta un partner della tua zona</h3>
+            <p>Un rivenditore selezionato ti chiama per fissare un appuntamento,
+               quando è comodo a te.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h3>Vede l'auto di persona</h3>
+            <p>Una verifica rapida per confermare che le condizioni corrispondano
+               a quanto hai dichiarato. Da lì nasce l'offerta definitiva.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div>
+            <h3>Decidi tu</h3>
+            <p>Se accetti, il partner si occupa del pagamento e del passaggio di
+               proprietà. Se non accetti, finisce lì: non devi nulla a nessuno.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Domande frequenti</h2>
+
+      <div id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" type="button">Sono obbligato a vendere se clicco sul pulsante?</button>
+          <div class="faq-a">No. Cliccando dici soltanto che vuoi essere contattato da un
+            partner della tua zona. Puoi fermarti in qualsiasi momento, anche dopo
+            aver visto l'offerta definitiva.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Questa cifra è definitiva?</button>
+          <div class="faq-a">È una valutazione basata sui dati che ci hai fornito. L'offerta
+            vincolante arriva dal partner dopo aver visto l'auto: se le condizioni
+            corrispondono a quanto hai dichiarato, il valore resta in linea con questo.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Chi mi contatta, e quando?</button>
+          <div class="faq-a">Un rivenditore della tua zona, selezionato da noi. Di norma entro
+            pochi giorni lavorativi. Se non dovessimo trovare un partner compatibile
+            nella tua provincia, te lo diciamo senza farti aspettare.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Chi si occupa del passaggio di proprietà?</button>
+          <div class="faq-a">Il partner che acquista l'auto. Non devi cercare un'agenzia né
+            anticipare le spese di pratica.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Quando e come vengo pagato?</button>
+          <div class="faq-a">Il pagamento avviene alla consegna dell'auto, con mezzi tracciabili.
+            Niente contanti e niente pagamenti dilazionati.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Devo portare l'auto da qualche parte?</button>
+          <div class="faq-a">No. È il partner a venire da te per la verifica, o a concordare un
+            punto comodo nella tua zona.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Sull'auto c'è ancora un finanziamento: posso venderla?</button>
+          <div class="faq-a">Sì. È una situazione frequente: il partner calcola il debito residuo
+            e lo estingue direttamente, riconoscendoti la differenza. Dillo al momento
+            del contatto, così arriva preparato.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Il servizio ha un costo?</button>
+          <div class="faq-a">No, per te è gratuito. Non ti chiediamo commissioni né al momento
+            della valutazione né in caso di vendita.</div>
+        </div>
+      </div>
+
+      <div class="btn-wrap" id="ctaWrapBottom">
+        <button class="btn btn-accent" type="button" id="ctaButtonBottom">
+          Sì, voglio essere contattato
+        </button>
+        <p class="btn-sub">Ti mettiamo in contatto con un partner della tua zona.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p style="margin:0 0 6px">Vendiamolatuaauto.com</p>
+      <p style="margin:0">
+        Hai ricevuto questa pagina perché hai richiesto una valutazione sul nostro sito.
+        <a href="/privacy.html">Privacy</a>
+      </p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var euro = new Intl.NumberFormat('it-IT', {
+    style: 'currency', currency: 'EUR', maximumFractionDigits: 0
+  });
+  var numero = new Intl.NumberFormat('it-IT');
+
+  var stateBox = document.getElementById('stateBox');
+  var stateSpinner = document.getElementById('stateSpinner');
+  var stateTitle = document.getElementById('stateTitle');
+  var stateText = document.getElementById('stateText');
+  var page = document.getElementById('page');
+
+  function mostraStato(titolo, testo) {
+    stateSpinner.hidden = true;
+    stateTitle.textContent = titolo;
+    stateText.textContent = testo;
+    stateTitle.hidden = false;
+    stateText.hidden = false;
+    page.hidden = true;
+    stateBox.hidden = false;
+    document.title = titolo + ' · Vendiamolatuaauto.com';
+  }
+
+  var MESSAGGI = {
+    non_valido: ['Link non valido',
+      "Non siamo riusciti a riconoscere questo link: potrebbe essere stato copiato solo in parte. Rispondi all'email che ti abbiamo inviato e ti aiutiamo noi."],
+    scaduto: ['Link scaduto',
+      "Questa valutazione non è più consultabile. Rispondi all'email che ti abbiamo inviato se vuoi che la aggiorniamo."],
+    errore: ['Qualcosa è andato storto',
+      "Non siamo riusciti a caricare la tua valutazione. Riprova fra qualche minuto oppure rispondi all'email che ti abbiamo inviato."]
+  };
+
+  function token() {
+    try {
+      return new URLSearchParams(window.location.search).get('token');
+    } catch (e) { return null; }
+  }
+
+  /* ---------- FAQ ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.faq-item'), function (item) {
+    item.querySelector('.faq-q').addEventListener('click', function () {
+      var aperta = item.classList.contains('open');
+      Array.prototype.forEach.call(document.querySelectorAll('.faq-item'), function (i) {
+        i.classList.remove('open');
+      });
+      if (!aperta) item.classList.add('open');
+    });
+  });
+
+  /* ---------- Composizione della pagina ---------- */
+  function descriviVeicolo(v) {
+    return [v.marca, v.modello, v.versione, v.anno].filter(Boolean).join(' ');
+  }
+
+  function riempi(dati) {
+    var v = dati.veicolo || {};
+    var descrizione = descriviVeicolo(v);
+
+    document.getElementById('offerTitle').textContent =
+      'La nostra offerta per la tua ' + (descrizione || 'auto');
+
+    var sotto = [];
+    if (v.km !== null && v.km !== undefined) sotto.push(numero.format(v.km) + ' km');
+    if (v.targa) sotto.push(v.targa);
+    if (sotto.length) {
+      var plate = document.getElementById('offerPlate');
+      plate.textContent = sotto.join(' · ');
+      plate.hidden = false;
+    }
+
+    document.getElementById('offerValue').textContent = euro.format(dati.offerta.importo);
+    document.getElementById('offerNote').textContent =
+      'Valutazione indicativa, da confermare dopo la visione del veicolo.';
+
+    // Dati del questionario che spiegano la cifra.
+    if (dati.dettagli && dati.dettagli.length) {
+      var box = document.getElementById('factsBox');
+      dati.dettagli.forEach(function (d) {
+        var riga = document.createElement('div');
+        riga.className = 'fact';
+        var k = document.createElement('span');
+        k.className = 'k';
+        k.textContent = d.label;
+        var val = document.createElement('span');
+        val.className = 'v' + (d.favorevole ? ' good' : '');
+        val.textContent = d.valore;
+        riga.appendChild(k);
+        riga.appendChild(val);
+        box.appendChild(riga);
+      });
+      box.hidden = false;
+    }
+
+    if (dati.stato === 'gia_accettata') mostraRichiestaInviata();
+
+    stateBox.hidden = true;
+    page.hidden = false;
+    if (descrizione) document.title = 'Offerta per ' + descrizione + ' · Vendiamolatuaauto.com';
+  }
+
+  function mostraRichiestaInviata(titolo, testo) {
+    document.getElementById('ctaWrap').hidden = true;
+    document.getElementById('ctaWrapBottom').hidden = true;
+    document.getElementById('resultTitle').textContent = titolo || 'Richiesta registrata';
+    document.getElementById('resultText').textContent = testo ||
+      'Abbiamo registrato la tua disponibilità a essere contattato. Se individueremo ' +
+      'un partner compatibile nella tua zona, ti contatterà direttamente.';
+    document.getElementById('resultBox').hidden = false;
+  }
+
+  /* ---------- Consenso al contatto ---------- */
+  var ESITI = {
+    confirmed: ['Richiesta ricevuta',
+      'Perfetto. Abbiamo registrato la tua disponibilità a essere contattato. Se individueremo un partner compatibile nella tua zona, ti contatterà direttamente per approfondire la valutazione della tua auto.'],
+    already: ['Richiesta già registrata',
+      'Avevamo già registrato la tua disponibilità a essere contattato: non devi fare altro.'],
+    ineligible: ['Richiesta già in gestione',
+      "Questa richiesta è già stata presa in carico. Per qualsiasi aggiornamento rispondi all'email che ti abbiamo inviato."],
+    expired: ['Link scaduto',
+      "Questo link non è più valido. Rispondi all'email che ti abbiamo inviato e ce ne occupiamo noi."],
+    invalid: ['Link non valido',
+      "Non siamo riusciti a riconoscere questo link. Rispondi all'email che ti abbiamo inviato e ti aiutiamo noi."],
+    error: ['Qualcosa è andato storto',
+      "Non siamo riusciti a registrare la tua richiesta. Riprova fra qualche minuto oppure rispondi all'email che ti abbiamo inviato."]
+  };
+
+  function accetta(bottone) {
+    var t = token();
+    if (!t) return;
+
+    var bottoni = [document.getElementById('ctaButton'), document.getElementById('ctaButtonBottom')];
+    bottoni.forEach(function (b) { b.disabled = true; });
+    bottone.textContent = 'Invio in corso…';
+
+    fetch('/api/lead-confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ token: t })
+    })
+      .then(function (res) { return res.json().catch(function () { return {}; }); })
+      .then(function (dati) {
+        var esito = ESITI[dati.outcome] || ESITI.error;
+        mostraRichiestaInviata(esito[0], esito[1]);
+        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch(function () {
+        bottoni.forEach(function (b) { b.disabled = false; });
+        bottone.textContent = 'Riprova';
+      });
+  }
+
+  document.getElementById('ctaButton').addEventListener('click', function () { accetta(this); });
+  document.getElementById('ctaButtonBottom').addEventListener('click', function () { accetta(this); });
+
+  /* ---------- Avvio ---------- */
+  (function carica() {
+    var t = token();
+    if (!t) return mostraStato(MESSAGGI.non_valido[0], MESSAGGI.non_valido[1]);
+
+    fetch('/api/offer?token=' + encodeURIComponent(t))
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (dati) {
+          if (res.ok) return riempi(dati);
+          var m = MESSAGGI[dati.stato] || MESSAGGI.errore;
+          mostraStato(m[0], m[1]);
+        });
+      })
+      .catch(function () {
+        mostraStato(MESSAGGI.errore[0], MESSAGGI.errore[1]);
+      });
+  })();
+
+})();
+</script>
+
+</body>
+</html>

@@ -115,7 +115,13 @@
     font-size: 13px;
   }
   footer a { color: rgba(255,255,255,0.85); }
-</style>
+  .btn-preferenze {
+      background: #0F2D52; color: #fff; border: 0; border-radius: 8px;
+      padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-preferenze:hover { background: #164272; }
+  </style>
 </head>
 <body>
 
@@ -227,13 +233,31 @@
       <li>Firefox: Impostazioni → Privacy e sicurezza → Cookie e dati dei siti web</li>
     </ul>
 
-    <h2>4. Modifiche a questa Cookie Policy</h2>
+    <h2 id="preferenze">4. Cambiare idea</h2>
+    <p>
+      Puoi rivedere la tua scelta quando vuoi, ed è facile come darla: il pulsante
+      qui sotto riapre la richiesta e ti dice cosa hai scelto finora. Se revochi un
+      consenso già dato, la pagina si ricarica e gli strumenti non ripartono;
+      cancelliamo anche i cookie che hanno lasciato sul nostro sito.
+    </p>
+    <p>
+      I cookie depositati da Microsoft e Meta sui loro domini non sono raggiungibili
+      da queste pagine: li puoi cancellare dalle impostazioni del browser, come
+      spiegato al punto 3.
+    </p>
+    <p>
+      <button type="button" class="btn-preferenze" onclick="return window.vltaPreferenzeCookie
+        ? window.vltaPreferenzeCookie()
+        : false;">Rivedi le preferenze sui cookie</button>
+    </p>
+
+    <h2>5. Modifiche a questa Cookie Policy</h2>
     <p>
       Potremmo aggiornare questa pagina in caso di modifiche alle tecnologie utilizzate dal
       sito. Ti invitiamo a consultarla periodicamente.
     </p>
 
-    <h2>5. Maggiori informazioni</h2>
+    <h2>6. Maggiori informazioni</h2>
     <p>
       Per informazioni su come trattiamo i tuoi dati personali, consulta la nostra
       <a href="privacy.html">Privacy Policy</a>.

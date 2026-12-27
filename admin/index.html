@@ -183,6 +183,111 @@
     font-size: 13px;
   }
 
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: none; border: 0; padding: 7px 14px; border-radius: 7px;
+    font-size: 14.5px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+  }
+  .tab:hover { background: var(--bg-subtle); color: var(--text); }
+  .tab.is-active { background: #0F2D52; color: #fff; }
+
+  /* ---------- Analytics ---------- */
+  .an-wrap { padding: 20px; max-width: 1180px; margin: 0 auto; }
+  .an-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .an-head h2 { margin: 0; font-size: 18px; }
+  .an-head .spacer { flex: 1; }
+  .period { display: flex; gap: 2px; background: var(--bg-subtle); padding: 3px; border-radius: 8px; }
+  .period button {
+    background: none; border: 0; padding: 6px 13px; border-radius: 6px;
+    font-size: 13.5px; cursor: pointer; color: var(--text-muted);
+  }
+  .period button.is-active { background: #fff; color: var(--text); font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+  .kpi {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+  }
+  .kpi .label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); }
+  .kpi .value { font-size: 25px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .panel {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; margin-top: 18px;
+  }
+  .panel > h3 {
+    margin: 0 0 4px; font-size: 15px;
+  }
+  .panel > .hint { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); }
+
+  .chart { width: 100%; height: 190px; display: block; }
+  .chart-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-muted); margin-top: 8px; }
+  .chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+
+  .funnel-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; }
+  .funnel-row + .funnel-row { border-top: 1px solid #F0F3F7; }
+  .funnel-label { width: 190px; flex-shrink: 0; color: var(--text-muted); }
+  .funnel-track { flex: 1; background: var(--bg-subtle); border-radius: 4px; height: 22px; position: relative; }
+  .funnel-fill { background: #0F2D52; height: 100%; border-radius: 4px; min-width: 2px; }
+  .funnel-num { width: 110px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .funnel-drop { color: #B3261E; font-size: 12.5px; }
+
+  .an-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .an-table th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--text-faint); padding: 0 10px 8px 0; font-weight: 600; white-space: nowrap;
+  }
+  .an-table td { padding: 9px 10px 9px 0; border-top: 1px solid #F0F3F7; }
+  .an-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .creatives { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .creative { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .creative img { width: 100%; height: 108px; object-fit: cover; display: block; background: var(--bg-subtle); }
+  .creative .body { padding: 10px 12px; }
+  .creative .nome { font-weight: 600; font-size: 13px; line-height: 1.35; }
+  .creative .riga { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); margin-top: 5px; }
+
+  .tip { border-left: 3px solid var(--border); padding: 9px 0 9px 13px; margin-bottom: 12px; }
+  .tip:last-child { margin-bottom: 0; }
+  .tip.alta  { border-color: #B3261E; }
+  .tip.media { border-color: #C9A227; }
+  .tip.buona { border-color: #2C6E35; }
+  .tip .t { font-weight: 600; font-size: 14px; }
+  .tip .d { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .setup-box {
+    background: #FFF8E6; border: 1px solid #F0E2BC; border-radius: 9px; padding: 16px;
+  }
+  .setup-box h4 { margin: 0 0 8px; font-size: 14px; }
+  .setup-box ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75; }
+  .setup-box code {
+    background: #fff; border: 1px solid #E8DCC0; border-radius: 4px;
+    padding: 1px 5px; font-size: 12.5px;
+  }
+
+  .bulk-bar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 20px; background: #EEF3FA;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .bulk-bar #bulkCount { font-weight: 600; }
+  .bulk-actions { display: flex; gap: 8px; }
+  .bulk-actions .btn { padding: 6px 12px; font-size: 13px; }
+  .btn-danger { color: #B3261E; border-color: #e7c3c0; }
+  .btn-danger:hover { background: #fdf0ef; }
+  .col-check { text-align: center; }
+  td.col-check, th.col-check { padding-left: 8px; padding-right: 0; }
+  .col-check input { cursor: pointer; width: 15px; height: 15px; }
+  tr.is-selected { background: #F2F7FD; }
+  .dealer-cell { font-size: 13.5px; }
+  .dealer-outcome { display: block; font-size: 12px; color: var(--text-faint); margin-top: 1px; }
+  .trash-note {
+    padding: 10px 20px; background: #FFF8E6; border-bottom: 1px solid #F0E2BC;
+    font-size: 13px; color: #6B5518;
+  }
+
   .stats-bar {
     display: flex;
     flex-wrap: wrap;
@@ -521,7 +626,10 @@
 <!-- APP -->
 <div id="app" hidden>
   <div class="topbar">
-    <h1>Lead</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" type="button" id="tabLead" role="tab">Lead</button>
+      <button class="tab" type="button" id="tabAnalytics" role="tab">Analytics</button>
+    </div>
     <div class="topbar-right">
       <span id="currentUser"></span>
       <button class="link-btn" type="button" id="logoutBtn">Esci</button>
@@ -541,7 +649,15 @@
       <option value="lost">Persa</option>
     </select>
     <button class="btn" type="button" id="refreshBtn">Aggiorna</button>
+    <button class="btn" type="button" id="trashToggle">Cestino</button>
     <span class="count" id="leadCount"></span>
+  </div>
+
+  <!-- Compare solo quando qualcosa è selezionato -->
+  <div class="bulk-bar" id="bulkBar" hidden>
+    <span id="bulkCount"></span>
+    <div class="bulk-actions" id="bulkActions"></div>
+    <button class="link-btn" type="button" id="bulkClear">Deseleziona</button>
   </div>
 
   <div class="stats-bar" id="statsBar" hidden></div>
@@ -550,17 +666,79 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 24%">Lead</th>
-          <th style="width: 26%">Auto</th>
-          <th style="width: 10%">Stato</th>
-          <th style="width: 14%">Stima</th>
-          <th style="width: 16%">Arrivata il</th>
-          <th style="width: 10%"></th>
+          <th style="width: 3%" class="col-check">
+            <input type="checkbox" id="selectAll" aria-label="Seleziona tutte">
+          </th>
+          <th style="width: 21%">Lead</th>
+          <th style="width: 21%">Auto</th>
+          <th style="width: 9%">Stato</th>
+          <th style="width: 14%">Rivenditore</th>
+          <th style="width: 11%">Stima</th>
+          <th style="width: 13%">Arrivata il</th>
+          <th style="width: 8%"></th>
         </tr>
       </thead>
       <tbody id="leadRows"></tbody>
     </table>
     <div class="state-msg" id="tableState">Caricamento…</div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="an-wrap" id="analyticsView" hidden>
+  <div class="an-head">
+    <h2 id="anTitle">Panoramica</h2>
+    <div class="spacer"></div>
+    <div class="period" id="periodPicker">
+      <button type="button" data-giorni="7">7 giorni</button>
+      <button type="button" data-giorni="30" class="is-active">30 giorni</button>
+      <button type="button" data-giorni="90">90 giorni</button>
+    </div>
+    <button class="btn" type="button" id="anRefresh">Aggiorna</button>
+  </div>
+
+  <div class="kpis" id="anKpis"></div>
+
+  <div class="panel">
+    <h3>Richieste giorno per giorno</h3>
+    <p class="hint" id="anChartHint">Barre: richieste ricevute. Linea: costo per richiesta.</p>
+    <div id="anChart"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Dal primo clic alla vendita</h3>
+    <p class="hint">Quante persone superano ogni passaggio, e quante si perdono.</p>
+    <div id="anFunnel"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Dove si fermano nel form</h3>
+    <p class="hint">Il percorso dentro la landing, passo per passo.</p>
+    <div id="anForm"></div>
+  </div>
+
+  <div class="panel" id="anTipsPanel" hidden>
+    <h3>Cosa conviene guardare</h3>
+    <p class="hint">Osservazioni ricavate dai numeri qui sopra.</p>
+    <div id="anTips"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Campagne</h3>
+    <p class="hint" id="anCampaignsHint">Spesa su Meta e richieste arrivate dalla stessa campagna.</p>
+    <div id="anCampaigns"></div>
+  </div>
+
+  <div class="panel" id="anCreativesPanel" hidden>
+    <h3>Creatività</h3>
+    <p class="hint">Gli annunci su cui è andato il budget, dal più speso.</p>
+    <div class="creatives" id="anCreatives"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Heatmap e registrazioni</h3>
+    <p class="hint">Dove cliccano e come si muovono sulla pagina.</p>
+    <div id="anClarity"></div>
   </div>
 </div>
 
@@ -1051,9 +1229,40 @@ function renderTable() {
       tdCar.appendChild(plate);
     }
 
+    // Selezione
+    const tdCheck = document.createElement('td');
+    tdCheck.className = 'col-check';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = selected.has(lead.id);
+    check.setAttribute('aria-label', 'Seleziona ' + fullName(lead));
+    check.addEventListener('change', () => {
+      if (check.checked) selected.add(lead.id); else selected.delete(lead.id);
+      tr.classList.toggle('is-selected', check.checked);
+      renderBulkBar();
+    });
+    tdCheck.appendChild(check);
+    if (check.checked) tr.classList.add('is-selected');
+
     // Stato
     const tdStatus = document.createElement('td');
     tdStatus.appendChild(statusBadge(lead.status));
+
+    // Rivenditore a cui è affidata
+    const tdDealer = document.createElement('td');
+    tdDealer.className = 'dealer-cell';
+    if (lead.dealer_name) {
+      tdDealer.textContent = lead.dealer_name;
+      if (lead.dealer_outcome) {
+        const esito = document.createElement('span');
+        esito.className = 'dealer-outcome';
+        esito.textContent = DEALER_OUTCOMES[lead.dealer_outcome] || lead.dealer_outcome;
+        tdDealer.appendChild(esito);
+      }
+    } else {
+      tdDealer.textContent = '—';
+      tdDealer.classList.add('cell-empty');
+    }
 
     // Stima
     const tdValuation = document.createElement('td');
@@ -1075,15 +1284,121 @@ function renderTable() {
     openBtn.addEventListener('click', () => openDrawer(lead.id));
     tdOpen.appendChild(openBtn);
 
-    tr.append(tdLead, tdCar, tdStatus, tdValuation, tdCreated, tdOpen);
+    tr.append(tdCheck, tdLead, tdCar, tdStatus, tdDealer, tdValuation, tdCreated, tdOpen);
     rowsEl.appendChild(tr);
   }
 
-  countEl.textContent = leads.length
-    ? `${leads.length} lead${leads.length === 1 ? '' : ''}`
-    : '';
-  setTableState(leads.length ? '' : 'Nessuna lead trovata.');
+  countEl.textContent = leads.length ? `${leads.length} lead` : '';
+  setTableState(leads.length
+    ? ''
+    : (inTrash ? 'Il cestino è vuoto.' : 'Nessuna lead trovata.'));
+
+  // Una selezione può riferirsi a righe non più in elenco (filtro, ricerca).
+  const visibili = new Set(leads.map((l) => l.id));
+  for (const id of [...selected]) if (!visibili.has(id)) selected.delete(id);
+
+  const selectAll = document.getElementById('selectAll');
+  selectAll.checked = leads.length > 0 && selected.size === leads.length;
+  selectAll.indeterminate = selected.size > 0 && selected.size < leads.length;
+  renderBulkBar();
 }
+
+/* ---------- Selezione e cestino ---------- */
+
+const selected = new Set();
+let inTrash = false;
+
+function renderBulkBar() {
+  const bar = document.getElementById('bulkBar');
+  const azioni = document.getElementById('bulkActions');
+  bar.hidden = selected.size === 0;
+  if (bar.hidden) return;
+
+  document.getElementById('bulkCount').textContent =
+    `${selected.size} selezionat${selected.size === 1 ? 'a' : 'e'}`;
+
+  azioni.textContent = '';
+  const bottone = (testo, classe, azione) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn' + (classe ? ' ' + classe : '');
+    b.textContent = testo;
+    b.addEventListener('click', azione);
+    azioni.appendChild(b);
+    return b;
+  };
+
+  if (inTrash) {
+    bottone('Ripristina', '', () => bulkAction('restore'));
+    bottone('Elimina per sempre', 'btn-danger', () => bulkAction('purge'));
+  } else {
+    bottone('Sposta nel cestino', 'btn-danger', () => bulkAction('trash'));
+  }
+}
+
+/** Testo della conferma: dice cosa succede davvero, senza giri di parole. */
+function confermaAzione(action, quante) {
+  const una = quante === 1;
+  const righe = `${quante} richiest${una ? 'a' : 'e'}`;
+  if (action === 'trash') {
+    return `Sposti ${righe} nel cestino?\n\n`
+         + `${una ? 'Sparisce' : 'Spariscono'} dalla dashboard ma `
+         + `${una ? 'resta recuperabile' : 'restano recuperabili'} per 30 giorni.`;
+  }
+  if (action === 'purge') {
+    return `Elimini ${righe} per sempre?\n\n`
+         + `${una ? 'Sparisce' : 'Spariscono'} anche la timeline e le email registrate.\n`
+         + `Non si ${una ? 'può' : 'possono'} recuperare.`;
+  }
+  return null;
+}
+
+async function bulkAction(action) {
+  const ids = [...selected];
+  if (!ids.length) return;
+
+  const domanda = confermaAzione(action, ids.length);
+  if (domanda && !window.confirm(domanda)) return;
+
+  try {
+    const data = await apiFetch('/api/admin/leads', {
+      method: 'POST',
+      body: JSON.stringify({ action, ids }),
+    });
+    selected.clear();
+    if (openLeadId && ids.includes(openLeadId)) closeDrawer();
+    await loadLeads();
+    const quante = data.quante ?? ids.length;
+    const fine = quante === 1 ? 'a' : 'e';
+    showToast(action === 'restore'
+      ? `${quante} ripristinat${fine}.`
+      : action === 'purge'
+        ? `${quante} eliminat${fine} definitivamente.`
+        : `${quante} spostat${fine} nel cestino.`);
+  } catch (error) {
+    if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
+    showToast(error.message, true);
+  }
+}
+
+document.getElementById('selectAll').addEventListener('change', (e) => {
+  selected.clear();
+  if (e.target.checked) leads.forEach((l) => selected.add(l.id));
+  renderTable();
+});
+
+document.getElementById('bulkClear').addEventListener('click', () => {
+  selected.clear();
+  renderTable();
+});
+
+document.getElementById('trashToggle').addEventListener('click', () => {
+  inTrash = !inTrash;
+  selected.clear();
+  document.getElementById('trashToggle').textContent = inTrash ? 'Torna alle lead' : 'Cestino';
+  document.querySelector('.toolbar').classList.toggle('in-trash', inTrash);
+  loadLeads();
+});
 
 /** Riepilogo essenziale: conteggi, non percentuali interpretabili male. */
 function renderStats(stats) {
@@ -1124,6 +1439,7 @@ async function loadLeads() {
   const q = searchInput.value.trim();
   if (q) params.set('q', q);
   if (statusFilter.value) params.set('status', statusFilter.value);
+  if (inTrash) params.set('trash', '1');
 
   const token = ++loadToken;
   try {
@@ -1133,6 +1449,10 @@ async function loadLeads() {
     leads = data.leads || [];
     renderTable();
     renderStats(data.stats);
+
+    const nel = Number(data.nelCestino) || 0;
+    document.getElementById('trashToggle').textContent =
+      inTrash ? 'Torna alle lead' : (nel ? `Cestino (${nel})` : 'Cestino');
   } catch (error) {
     if (token !== loadToken) return;
     if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
@@ -1720,7 +2040,7 @@ async function openDrawer(id) {
   drawerBody.textContent = '';
 
   try {
-    const data = await apiFetch(`/api/admin/lead?id=${encodeURIComponent(id)}`);
+    const data = await apiFetch(`/api/admin/leads?id=${encodeURIComponent(id)}`);
     renderDrawer(data.lead, data.events, data.messages);
   } catch (error) {
     if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
@@ -1781,6 +2101,429 @@ async function startApp() {
 // solo il frammento e il browser non ricarica la pagina: senza questo ascolto
 // il form della nuova password non comparirebbe.
 window.addEventListener('hashchange', () => { consumeRecoveryHash(); });
+
+/* ============================================================== ANALYTICS == */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const el = (nome, attrs = {}, testo) => {
+  const n = document.createElementNS(SVG_NS, nome);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (testo !== undefined) n.textContent = testo;
+  return n;
+};
+
+let anGiorni = 30;
+let anCaricato = false;
+
+const numero = new Intl.NumberFormat('it-IT');
+const giornoBreve = new Intl.DateTimeFormat('it-IT', { day: '2-digit', month: '2-digit' });
+const euroPreciso = new Intl.NumberFormat('it-IT', {
+  style: 'currency', currency: 'EUR', minimumFractionDigits: 2,
+});
+
+const percento = (parte, totale) =>
+  totale > 0 ? Math.round((parte / totale) * 100) : 0;
+
+/** Riquadro con un numero grande. */
+function kpi(label, valore, nota) {
+  const d = document.createElement('div');
+  d.className = 'kpi';
+  const l = document.createElement('div'); l.className = 'label'; l.textContent = label;
+  const v = document.createElement('div'); v.className = 'value'; v.textContent = valore;
+  d.append(l, v);
+  if (nota) {
+    const n = document.createElement('div'); n.className = 'note'; n.textContent = nota;
+    d.appendChild(n);
+  }
+  return d;
+}
+
+/**
+ * Barre per le richieste, linea per il costo. Due scale diverse sullo stesso
+ * disegno: la linea userebbe altrimenti un'altezza senza senso.
+ */
+function disegnaGrafico(contenitore, giornaliero) {
+  contenitore.textContent = '';
+  if (!giornaliero.length) {
+    contenitore.innerHTML = '<p class="hint">Ancora nessun dato per questo periodo.</p>';
+    return;
+  }
+
+  const W = 900, H = 190, padX = 38, padY = 16, base = H - 26;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', preserveAspectRatio: 'none' });
+
+  const maxRichieste = Math.max(1, ...giornaliero.map((g) => Number(g.richieste)));
+  const cpls = giornaliero.map((g) => (g.cpl === null ? null : Number(g.cpl))).filter((v) => v !== null);
+  const maxCpl = cpls.length ? Math.max(...cpls) : 0;
+
+  const larghezza = (W - padX * 2) / giornaliero.length;
+  const xDi = (i) => padX + i * larghezza + larghezza / 2;
+
+  // Riferimenti orizzontali
+  for (let i = 0; i <= 2; i += 1) {
+    const y = padY + ((base - padY) / 2) * i;
+    svg.appendChild(el('line', {
+      x1: padX - 6, x2: W - padX + 6, y1: y, y2: y, stroke: '#EEF1F5', 'stroke-width': 1,
+    }));
+    svg.appendChild(el('text', {
+      x: padX - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: '#8A95A3',
+    }, String(Math.round(maxRichieste - (maxRichieste / 2) * i))));
+  }
+
+  giornaliero.forEach((g, i) => {
+    const valore = Number(g.richieste);
+    const altezza = (valore / maxRichieste) * (base - padY);
+    const larghezzaBarra = Math.max(2, larghezza * 0.62);
+    svg.appendChild(el('rect', {
+      x: xDi(i) - larghezzaBarra / 2, y: base - altezza,
+      width: larghezzaBarra, height: Math.max(valore > 0 ? 2 : 0, altezza),
+      fill: '#0F2D52', rx: 2,
+    })).appendChild(el('title', {}, `${g.giorno}: ${valore} richieste`));
+  });
+
+  // Linea del costo per richiesta, solo dove c'è
+  if (maxCpl > 0) {
+    let d = '';
+    giornaliero.forEach((g, i) => {
+      if (g.cpl === null) return;
+      const y = base - (Number(g.cpl) / maxCpl) * (base - padY);
+      d += (d ? ' L ' : 'M ') + xDi(i) + ' ' + y;
+      svg.appendChild(el('circle', { cx: xDi(i), cy: y, r: 2.6, fill: '#C9A227' }))
+        .appendChild(el('title', {}, `${g.giorno}: ${euroPreciso.format(g.cpl)} per richiesta`));
+    });
+    if (d) {
+      svg.appendChild(el('path', {
+        d, fill: 'none', stroke: '#C9A227', 'stroke-width': 1.8,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      }));
+    }
+  }
+
+  // Date: solo alcune, altrimenti si sovrappongono
+  const passo = Math.ceil(giornaliero.length / 10);
+  giornaliero.forEach((g, i) => {
+    if (i % passo !== 0 && i !== giornaliero.length - 1) return;
+    svg.appendChild(el('text', {
+      x: xDi(i), y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: '#8A95A3',
+    }, giornoBreve.format(new Date(g.giorno))));
+  });
+
+  contenitore.appendChild(svg);
+
+  const legenda = document.createElement('div');
+  legenda.className = 'chart-legend';
+  legenda.innerHTML = '<span><i style="background:#0F2D52"></i>Richieste</span>'
+    + (maxCpl > 0 ? '<span><i style="background:#C9A227"></i>Costo per richiesta</span>' : '');
+  contenitore.appendChild(legenda);
+}
+
+/** Funnel a barre: ogni riga dice quanti arrivano e quanti si perdono. */
+function disegnaFunnel(contenitore, passi) {
+  contenitore.textContent = '';
+  const primo = passi.length ? passi[0].valore : 0;
+
+  passi.forEach((passo, i) => {
+    const riga = document.createElement('div');
+    riga.className = 'funnel-row';
+
+    const label = document.createElement('div');
+    label.className = 'funnel-label';
+    label.textContent = passo.label;
+
+    const track = document.createElement('div');
+    track.className = 'funnel-track';
+    const fill = document.createElement('div');
+    fill.className = 'funnel-fill';
+    fill.style.width = (primo > 0 ? (passo.valore / primo) * 100 : 0) + '%';
+    if (passo.colore) fill.style.background = passo.colore;
+    track.appendChild(fill);
+
+    const num = document.createElement('div');
+    num.className = 'funnel-num';
+    num.textContent = `${numero.format(passo.valore)} · ${percento(passo.valore, primo)}%`;
+
+    riga.append(label, track, num);
+    contenitore.appendChild(riga);
+
+    // Quanti si perdono rispetto al passaggio precedente
+    const prima = i > 0 ? passi[i - 1].valore : null;
+    if (prima !== null && prima > 0 && passo.valore < prima) {
+      const persi = prima - passo.valore;
+      const nota = document.createElement('div');
+      nota.className = 'funnel-row';
+      nota.style.padding = '0 0 6px';
+      nota.style.borderTop = 'none';
+      const vuoto = document.createElement('div');
+      vuoto.className = 'funnel-label';
+      const testo = document.createElement('div');
+      testo.className = 'funnel-drop';
+      testo.textContent = `↓ ${numero.format(persi)} si ferma${persi === 1 ? '' : 'no'} qui `
+        + `(${percento(persi, prima)}%)`;
+      nota.append(vuoto, testo);
+      contenitore.appendChild(nota);
+    }
+  });
+}
+
+function tabella(intestazioni, righe) {
+  const t = document.createElement('table');
+  t.className = 'an-table';
+  const thead = document.createElement('thead');
+  const trh = document.createElement('tr');
+  intestazioni.forEach((h) => {
+    const th = document.createElement('th');
+    th.textContent = typeof h === 'string' ? h : h.testo;
+    if (typeof h !== 'string' && h.num) th.className = 'num';
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  const tbody = document.createElement('tbody');
+  righe.forEach((riga) => {
+    const tr = document.createElement('tr');
+    riga.forEach((cella) => {
+      const td = document.createElement('td');
+      if (cella && typeof cella === 'object' && 'testo' in cella) {
+        td.textContent = cella.testo;
+        if (cella.num) td.className = 'num';
+        if (cella.colore) td.style.color = cella.colore;
+      } else {
+        td.textContent = cella;
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  t.append(thead, tbody);
+  return t;
+}
+
+/* ---------- Caricamento ---------- */
+
+async function loadAnalytics() {
+  const kpis = document.getElementById('anKpis');
+  kpis.textContent = '';
+  kpis.appendChild(kpi('Caricamento…', '—'));
+
+  try {
+    const [panoramica, meta, form] = await Promise.all([
+      apiFetch(`/api/admin/analytics?view=overview&giorni=${anGiorni}`),
+      apiFetch(`/api/admin/analytics?view=meta&giorni=${anGiorni}`),
+      apiFetch(`/api/admin/analytics?view=form&giorni=${anGiorni}`),
+    ]);
+    anCaricato = true;
+    renderAnalytics(panoramica, meta, form);
+  } catch (error) {
+    if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
+    kpis.textContent = '';
+    kpis.appendChild(kpi('Errore', '—', error.message));
+  }
+}
+
+function renderAnalytics(panoramica, meta, form) {
+  const f = panoramica.funnel || {};
+  const spesa = (panoramica.giornaliero || []).reduce((s, g) => s + Number(g.spesa || 0), 0);
+  const richieste = Number(f.richieste) || 0;
+  const cpl = spesa > 0 && richieste > 0 ? spesa / richieste : null;
+
+  /* KPI */
+  const kpis = document.getElementById('anKpis');
+  kpis.textContent = '';
+  kpis.appendChild(kpi('Richieste', numero.format(richieste),
+    `negli ultimi ${anGiorni} giorni`));
+  kpis.appendChild(kpi('Costo per richiesta',
+    cpl === null ? '—' : euroPreciso.format(cpl),
+    spesa > 0 ? `${euroPreciso.format(spesa)} spesi` : 'nessuna spesa registrata'));
+  kpis.appendChild(kpi('Hanno visto l\'offerta', numero.format(Number(f.offerte_viste) || 0),
+    `${percento(Number(f.offerte_viste), Number(f.email_inviate))}% di chi l'ha ricevuta`));
+  kpis.appendChild(kpi('Vogliono essere contattati', numero.format(Number(f.consensi) || 0),
+    `${percento(Number(f.consensi), richieste)}% delle richieste`));
+  kpis.appendChild(kpi('Auto acquistate', numero.format(Number(f.vendute) || 0),
+    Number(f.valore_venduto) > 0 ? `${money(f.valore_venduto)} di valore` : 'nessuna ancora'));
+
+  /* Grafico */
+  disegnaGrafico(document.getElementById('anChart'), panoramica.giornaliero || []);
+
+  /* Funnel commerciale */
+  disegnaFunnel(document.getElementById('anFunnel'), [
+    { label: 'Richieste ricevute', valore: Number(f.richieste) || 0 },
+    { label: 'Valutate', valore: Number(f.valutate) || 0 },
+    { label: 'Email inviate', valore: Number(f.email_inviate) || 0 },
+    { label: 'Offerta aperta', valore: Number(f.offerte_viste) || 0 },
+    { label: 'Hanno detto sì', valore: Number(f.consensi) || 0 },
+    { label: 'Affidate a un partner', valore: Number(f.assegnate) || 0 },
+    { label: 'Appuntamento fissato', valore: Number(f.appuntamenti) || 0 },
+    { label: 'Auto acquistate', valore: Number(f.vendute) || 0, colore: '#2C6E35' },
+  ]);
+
+  /* Funnel del form */
+  const passiForm = (form.passi || []).map((p) => ({ label: p.etichetta, valore: Number(p.sessioni) }));
+  const contForm = document.getElementById('anForm');
+  if (passiForm.some((p) => p.valore > 0)) {
+    disegnaFunnel(contForm, passiForm);
+  } else {
+    contForm.innerHTML = '<p class="hint">Il tracciamento è attivo da poco: '
+      + 'i dati compaiono appena qualcuno apre la landing.</p>';
+  }
+
+  /* Suggerimenti */
+  const tips = meta.suggerimenti || [];
+  document.getElementById('anTipsPanel').hidden = tips.length === 0;
+  const contTips = document.getElementById('anTips');
+  contTips.textContent = '';
+  tips.forEach((t) => {
+    const d = document.createElement('div');
+    d.className = 'tip ' + t.gravita;
+    const titolo = document.createElement('div'); titolo.className = 't'; titolo.textContent = t.titolo;
+    const testo = document.createElement('div'); testo.className = 'd'; testo.textContent = t.testo;
+    d.append(titolo, testo);
+    contTips.appendChild(d);
+  });
+
+  /* Campagne */
+  const contCamp = document.getElementById('anCampaigns');
+  contCamp.textContent = '';
+  if (!meta.collegato) {
+    contCamp.appendChild(boxMeta());
+  } else if (!(meta.campagne || []).length) {
+    contCamp.innerHTML = '<p class="hint">Nessuna campagna con spesa nel periodo.</p>';
+  } else {
+    contCamp.appendChild(tabella(
+      ['Campagna', { testo: 'Spesa', num: true }, { testo: 'Impression', num: true },
+       { testo: 'Click', num: true }, { testo: 'Richieste', num: true },
+       { testo: 'Costo/richiesta', num: true }, { testo: 'Sì', num: true }],
+      meta.campagne.map((c) => [
+        c.campagna,
+        { testo: euroPreciso.format(c.spesa), num: true },
+        { testo: numero.format(c.impression), num: true },
+        { testo: numero.format(c.click), num: true },
+        { testo: numero.format(c.richieste), num: true },
+        { testo: c.cpl === null ? '—' : euroPreciso.format(c.cpl), num: true,
+          colore: c.cpl === null ? '#8A95A3' : undefined },
+        { testo: numero.format(c.consensi), num: true },
+      ]),
+    ));
+  }
+  if (meta.sync?.errore) {
+    const avviso = document.createElement('p');
+    avviso.className = 'hint';
+    avviso.style.color = '#B3261E';
+    avviso.textContent = 'Ultimo aggiornamento da Meta non riuscito: ' + meta.sync.errore;
+    contCamp.appendChild(avviso);
+  }
+
+  /* Creatività */
+  const creativita = meta.creativita || [];
+  document.getElementById('anCreativesPanel').hidden = creativita.length === 0;
+  const contCrea = document.getElementById('anCreatives');
+  contCrea.textContent = '';
+  creativita.forEach((c) => {
+    const card = document.createElement('div');
+    card.className = 'creative';
+    if (c.thumb) {
+      const img = document.createElement('img');
+      img.src = c.thumb;
+      img.alt = '';
+      img.loading = 'lazy';
+      card.appendChild(img);
+    }
+    const body = document.createElement('div');
+    body.className = 'body';
+    const nome = document.createElement('div');
+    nome.className = 'nome';
+    nome.textContent = c.name || c.object_id;
+    body.appendChild(nome);
+    const righe = [
+      ['Spesa', euroPreciso.format(c.spend)],
+      ['CTR', c.ctr === null ? '—' : c.ctr.toFixed(2) + '%'],
+      ['Costo per click', c.cpc === null ? '—' : euroPreciso.format(c.cpc)],
+    ];
+    righe.forEach(([k, v]) => {
+      const r = document.createElement('div');
+      r.className = 'riga';
+      const a = document.createElement('span'); a.textContent = k;
+      const b = document.createElement('span'); b.textContent = v;
+      r.append(a, b);
+      body.appendChild(r);
+    });
+    card.appendChild(body);
+    contCrea.appendChild(card);
+  });
+
+  /* Heatmap */
+  renderClarity();
+}
+
+/** Istruzioni per collegare Meta, finché non è collegato. */
+function boxMeta() {
+  const d = document.createElement('div');
+  d.className = 'setup-box';
+  d.innerHTML = '<h4>Meta Ads non è ancora collegato</h4>'
+    + '<ol>'
+    + '<li>Vai su <code>business.facebook.com</code> → Impostazioni business → Utenti → Utenti di sistema</li>'
+    + '<li>Crea un utente di sistema, assegnagli l\'account <code>Vendiamolatuaauto.com</code> '
+    + 'con accesso in lettura</li>'
+    + '<li>Genera un token con i permessi <code>ads_read</code> e <code>read_insights</code>, '
+    + 'senza scadenza</li>'
+    + '<li>Su Vercel aggiungi due variabili: <code>META_ACCESS_TOKEN</code> con il token e '
+    + '<code>META_AD_ACCOUNT_ID</code> con <code>533234671476966</code></li>'
+    + '</ol>';
+  return d;
+}
+
+function renderClarity() {
+  const c = document.getElementById('anClarity');
+  c.textContent = '';
+  const id = window.__CLARITY_ID__ || null;
+  if (!id) {
+    const d = document.createElement('div');
+    d.className = 'setup-box';
+    d.innerHTML = '<h4>Heatmap non ancora attive</h4>'
+      + '<ol>'
+      + '<li>Vai su <code>clarity.microsoft.com</code> e accedi (è gratuito)</li>'
+      + '<li>Crea un progetto per <code>vendiamolatuaauto.com</code></li>'
+      + '<li>Copia il Project ID e passamelo: lo inserisco nel sito</li>'
+      + '</ol>';
+    c.appendChild(d);
+    return;
+  }
+  const p = document.createElement('p');
+  p.className = 'hint';
+  p.innerHTML = 'Heatmap e registrazioni si vedono sulla dashboard di Clarity: '
+    + `<a href="https://clarity.microsoft.com/projects/view/${encodeURIComponent(id)}/dashboard" `
+    + 'target="_blank" rel="noopener">aprila</a>.';
+  c.appendChild(p);
+}
+
+/* ---------- Navigazione fra le aree ---------- */
+
+function mostraArea(quale) {
+  const analytics = quale === 'analytics';
+  document.getElementById('analyticsView').hidden = !analytics;
+  document.querySelector('.toolbar').hidden = analytics;
+  document.querySelector('.table-wrap').hidden = analytics;
+  // La barra dei conteggi la riempie renderStats e la nasconde quando non ha
+  // dati: qui basta non rimetterla a vista se è rimasta vuota.
+  const stats = document.getElementById('statsBar');
+  stats.hidden = analytics || !stats.children.length;
+  if (analytics) document.getElementById('bulkBar').hidden = true;
+  document.getElementById('tabLead').classList.toggle('is-active', !analytics);
+  document.getElementById('tabAnalytics').classList.toggle('is-active', analytics);
+  if (analytics && !anCaricato) loadAnalytics();
+}
+
+document.getElementById('tabLead').addEventListener('click', () => mostraArea('lead'));
+document.getElementById('tabAnalytics').addEventListener('click', () => mostraArea('analytics'));
+document.getElementById('anRefresh').addEventListener('click', () => { anCaricato = false; loadAnalytics(); });
+
+document.getElementById('periodPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-giorni]');
+  if (!b) return;
+  anGiorni = Number(b.dataset.giorni);
+  [...e.currentTarget.children].forEach((x) => x.classList.toggle('is-active', x === b));
+  anCaricato = false;
+  loadAnalytics();
+});
+
 </script>
 
 </body>

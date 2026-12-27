@@ -1,9 +1,15 @@
 /**
- * Banner dei cookie e avvio di Microsoft Clarity.
+ * Banner dei cookie, Microsoft Clarity e pixel di Meta.
  *
- * Clarity registra la navigazione e deposita cookie propri: per legge non può
- * partire prima che la persona dica di sì. Questo file mostra la richiesta,
- * ricorda la risposta e carica Clarity solo dopo un consenso esplicito.
+ * Entrambi gli strumenti depositano cookie propri e seguono la navigazione:
+ * per legge non possono partire prima che la persona dica di sì. Questo file
+ * mostra la richiesta, ricorda la risposta e li carica solo dopo un consenso
+ * esplicito.
+ *
+ * Il consenso vale anche per l'invio dell'evento dal nostro server a Meta
+ * (la Conversions API): è lo stesso tracciamento, solo per un'altra strada,
+ * e il fatto che passi dal server non lo rende esente. Chi compila il modulo
+ * manda al server la scelta fatta qui, e il server si regola di conseguenza.
  *
  * Le due scelte hanno lo stesso peso visivo: un "rifiuta" nascosto o grigio
  * renderebbe il consenso non valido, oltre che scorretto verso chi legge.
@@ -16,6 +22,7 @@
   'use strict';
 
   var PROGETTO_CLARITY = 'zzsspsqsdw';
+  var PIXEL_META = '1051367040393441';
   var CHIAVE = 'vlta_consenso_cookie';
 
   function leggiScelta() {
@@ -34,6 +41,35 @@
       y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
     })(window, document, 'clarity', 'script', PROGETTO_CLARITY);
   }
+
+  function avviaPixelMeta() {
+    if (window.fbq) return;
+    /* eslint-disable */
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    window.fbq('init', PIXEL_META);
+    window.fbq('track', 'PageView');
+  }
+
+  function avviaTutto() {
+    avviaClarity();
+    avviaPixelMeta();
+  }
+
+  /**
+   * Dice al resto della pagina se può tracciare a fini pubblicitari.
+   * La usa il modulo per decidere se mandare l'evento a Meta.
+   */
+  window.vltaConsensoMarketing = function () {
+    return leggiScelta() === 'si';
+  };
 
   function stile() {
     if (document.getElementById('consensoStile')) return;
@@ -72,9 +108,10 @@
 
     var testo = document.createElement('p');
     testo.appendChild(document.createTextNode(
-      'Vorremmo capire come viene usato il sito per renderlo più semplice: '
-      + 'uno strumento di analisi registra in forma anonima i movimenti sulla '
-      + 'pagina. Puoi rifiutare senza perdere nulla. '));
+      'Con il tuo consenso usiamo strumenti di Microsoft e Meta per capire '
+      + 'come viene usato il sito e per misurare i risultati delle nostre '
+      + 'inserzioni. Puoi rifiutare senza perdere nulla: il sito funziona '
+      + 'esattamente allo stesso modo. '));
     var link = document.createElement('a');
     link.href = '/cookie.html';
     link.textContent = 'Leggi la cookie policy';
@@ -102,7 +139,7 @@
     si.addEventListener('click', function () {
       salvaScelta('si');
       chiudi();
-      avviaClarity();
+      avviaTutto();
     });
 
     azioni.append(no, si);
@@ -112,7 +149,7 @@
 
   function avvia() {
     var scelta = leggiScelta();
-    if (scelta === 'si') return avviaClarity();
+    if (scelta === 'si') return avviaTutto();
     if (scelta === 'no') return;          // la scelta si rispetta, non si richiede
     mostraBanner();
   }

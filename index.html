@@ -2772,6 +2772,33 @@
     return tracking;
   }
 
+  // Identificativo dell'evento di conversione. Lo stesso numero viaggia per
+  // due strade: dal browser con il pixel e dal nostro server con la
+  // Conversions API. Meta le riconosce come la stessa cosa e non conta due
+  // volte la medesima richiesta.
+  function nuovoIdEvento() {
+    return 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  // I due cookie che Meta usa per riconoscere chi arriva dalle inserzioni.
+  // Esistono solo se il pixel è partito, cioè solo dopo un consenso.
+  function datiMeta() {
+    function cookie(nome) {
+      var m = document.cookie.match('(^|;)\\s*' + nome + '\\s*=\\s*([^;]+)');
+      return m ? m.pop() : null;
+    }
+    var fbc = cookie('_fbc');
+    if (!fbc) {
+      // Primo arrivo dall'inserzione: il cookie non c'è ancora, ma il
+      // parametro sì. Meta vuole questo formato esatto.
+      try {
+        var clic = new URLSearchParams(window.location.search).get('fbclid');
+        if (clic) fbc = 'fb.1.' + Date.now() + '.' + clic;
+      } catch (err) { /* niente */ }
+    }
+    return { fbp: cookie('_fbp'), fbc: fbc };
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validateStep1()) {
@@ -2825,11 +2852,31 @@
       timestamp: new Date().toISOString()
     };
 
+    // Quanto serve al server per mandare la conversione a Meta. Il consenso
+    // viaggia insieme: senza, il server non manda niente.
+    var consenso = typeof window.vltaConsensoMarketing === 'function'
+      && window.vltaConsensoMarketing();
+    var idEvento = nuovoIdEvento();
+    payload.meta = {
+      eventId: idEvento,
+      consenso: consenso,
+      sourceUrl: window.location.href,
+      fbp: consenso ? datiMeta().fbp : null,
+      fbc: consenso ? datiMeta().fbc : null
+    };
+
     var submitBtn = form.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
     submitBtn.textContent = 'Invio in corso...';
 
     function onSuccess() {
+      if (consenso && window.fbq) {
+        try {
+          window.fbq('track', 'Lead', { content_name: 'Richiesta valutazione' },
+            { eventID: idEvento });
+        } catch (err) { /* l'invio è già riuscito: non deve pesare qui */ }
+      }
+      segnaPasso('inviato');
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       document.getElementById('wizard').hidden = true;
       form.querySelector('.progress-bar-track').hidden = true;

@@ -10,6 +10,14 @@ import { db, HttpError } from './_lib/supabase.js';
 import { mapFormToLead, describeVehicle } from './_lib/leadMapper.js';
 import { sendJson, sendError, readJsonBody, requireMethod } from './_lib/http.js';
 import { sendEmail, isEmailConfigured } from './_lib/resend.js';
+import { inviaConversione, capiConfigured } from './_lib/capi.js';
+
+/** L'indirizzo di chi ha compilato, per quanto i proxy lo lascino vedere. */
+function indirizzoClient(req) {
+  const inoltrato = req.headers['x-forwarded-for'];
+  if (typeof inoltrato === 'string' && inoltrato) return inoltrato.split(',')[0].trim();
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || undefined;
+}
 
 /** Dove far arrivare l'avviso. Più indirizzi: separati da virgola. */
 const DESTINATARI_AVVISO = (process.env.LEAD_NOTIFY_TO || '')
@@ -123,6 +131,23 @@ export default async function handler(req, res) {
       });
     } catch (eventError) {
       console.error('[api/lead] evento lead_created non registrato', eventError);
+    }
+
+    // La conversione va a Meta solo se chi ha compilato ha acconsentito nel
+    // banner. Senza quel sì non parte nulla: il fatto che l'invio avvenga dal
+    // server non lo rende esente dal consenso.
+    const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+    if (meta.consenso === true && capiConfigured()) {
+      inviaConversione({
+        lead: row,
+        meta,
+        ip: indirizzoClient(req),
+        userAgent: req.headers['user-agent'],
+      })
+        .then((esito) => {
+          if (!esito.inviato) console.error('[api/lead] conversione non inviata:', esito.motivo);
+        })
+        .catch((e) => console.error('[api/lead] conversione non inviata', e));
     }
 
     // L'avviso è l'ultima cosa e non blocca nulla: se Resend è lento o fermo,

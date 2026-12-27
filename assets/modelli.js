@@ -1,0 +1,45 @@
+/**
+ * Modelli per marca proposti nel form (immatricolazioni dal 2014 in poi,
+ * mercato italiano). Le chiavi devono coincidere con le voci della select
+ * "marca" in index.html. Per aggiungere un modello basta inserirlo nella riga
+ * della sua marca; chi non trova il proprio può comunque scriverlo a mano.
+ */
+window.CAR_MODELS = {
+  'Abarth': ['124 Spider', '500', '500C', '500e', '595', '600e', '695', 'Punto Evo'],
+  'Alfa Romeo': ['4C', 'Giulia', 'Giulietta', 'Junior', 'MiTo', 'Stelvio', 'Tonale'],
+  'Audi': ['A1', 'A3', 'A4', 'A4 Allroad', 'A5', 'A6', 'A6 Allroad', 'A6 e-tron', 'A7', 'A8', 'e-tron', 'e-tron GT', 'Q2', 'Q3', 'Q4 e-tron', 'Q5', 'Q6 e-tron', 'Q7', 'Q8', 'Q8 e-tron', 'R8', 'RS3', 'RS4', 'RS5', 'RS6', 'RS7', 'RS Q3', 'RS Q8', 'S1', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'SQ2', 'SQ5', 'SQ7', 'SQ8', 'TT'],
+  'BMW': ['i3', 'i4', 'i5', 'i7', 'i8', 'iX', 'iX1', 'iX2', 'iX3', 'M2', 'M3', 'M4', 'M5', 'M8', 'Serie 1', 'Serie 2', 'Serie 2 Active Tourer', 'Serie 2 Gran Tourer', 'Serie 3', 'Serie 4', 'Serie 5', 'Serie 6', 'Serie 7', 'Serie 8', 'X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'XM', 'Z4'],
+  'Chevrolet': ['Aveo', 'Camaro', 'Captiva', 'Corvette', 'Cruze', 'Orlando', 'Spark', 'Trax'],
+  'Citroën': ['Ami', 'Berlingo', 'C-Elysée', 'C-Zero', 'C1', 'C3', 'C3 Aircross', 'C3 Picasso', 'C4', 'C4 Cactus', 'C4 Picasso', 'C4 SpaceTourer', 'C4 X', 'C5', 'C5 Aircross', 'C5 X', 'Grand C4 Picasso', 'Grand C4 SpaceTourer', 'Jumper', 'Jumpy', 'Nemo', 'SpaceTourer'],
+  'Cupra': ['Ateca', 'Born', 'Formentor', 'Leon', 'Tavascan', 'Terramar'],
+  'Dacia': ['Bigster', 'Dokker', 'Duster', 'Jogger', 'Lodgy', 'Logan', 'Logan MCV', 'Sandero', 'Sandero Stepway', 'Spring'],
+  'DS': ['DS 3', 'DS 3 Crossback', 'DS 4', 'DS 4 Crossback', 'DS 5', 'DS 7', 'DS 7 Crossback', 'DS 9', 'N°8'],
+  'Fiat': ['124 Spider', '500', '500C', '500e', '500L', '500X', '600', 'Bravo', 'Doblò', 'Ducato', 'Fiorino', 'Freemont', 'Fullback', 'Grande Panda', 'Panda', 'Punto', 'Punto Evo', 'Qubo', 'Scudo', 'Sedici', 'Talento', 'Tipo', 'Topolino', 'Ulysse'],
+  'Ford': ['B-Max', 'Bronco', 'C-Max', 'Capri', 'EcoSport', 'Edge', 'Explorer', 'Fiesta', 'Focus', 'Galaxy', 'Grand C-Max', 'Ka', 'Ka+', 'Kuga', 'Mondeo', 'Mustang', 'Mustang Mach-E', 'Puma', 'Ranger', 'S-Max', 'Tourneo Connect', 'Tourneo Courier', 'Tourneo Custom', 'Transit', 'Transit Connect', 'Transit Courier', 'Transit Custom'],
+  'Honda': ['Accord', 'Civic', 'CR-V', 'CR-Z', 'e', 'e:Ny1', 'HR-V', 'Jazz', 'Jazz Crosstar', 'NSX', 'Prelude', 'ZR-V'],
+  'Hyundai': ['Bayon', 'Genesis', 'i10', 'i20', 'i30', 'i40', 'Inster', 'Ioniq', 'Ioniq 5', 'Ioniq 6', 'Ioniq 9', 'ix20', 'ix35', 'Kona', 'Nexo', 'Santa Fe', 'Tucson'],
+  'Jaguar': ['E-Pace', 'F-Pace', 'F-Type', 'I-Pace', 'XE', 'XF', 'XJ', 'XK'],
+  'Jeep': ['Avenger', 'Cherokee', 'Commander', 'Compass', 'Gladiator', 'Grand Cherokee', 'Renegade', 'Wrangler'],
+  'Kia': ["Carens", "Ceed", "Ceed Sportswagon", "Niro", "Optima", "Picanto", "ProCeed", "Rio", "Sorento", "Soul", "Sportage", "Stinger", "Stonic", "Venga", "XCeed", "EV3", "EV4", "EV6", "EV9"],
+  'Lancia': ['Delta', 'Musa', 'Thema', 'Voyager', 'Ypsilon'],
+  'Land Rover': ['Defender', 'Discovery', 'Discovery Sport', 'Freelander', 'Range Rover', 'Range Rover Evoque', 'Range Rover Sport', 'Range Rover Velar'],
+  'Lexus': ['CT', 'ES', 'GS', 'IS', 'LBX', 'LC', 'LS', 'NX', 'RC', 'RX', 'RZ', 'UX'],
+  'Mazda': ['2', '2 Hybrid', '3', '5', '6', '6e', 'CX-3', 'CX-30', 'CX-5', 'CX-60', 'CX-80', 'MX-30', 'MX-5'],
+  'Mercedes-Benz': ['AMG GT', 'Citan', 'CLA', 'CLE', 'CLS', 'Classe A', 'Classe B', 'Classe C', 'Classe E', 'Classe G', 'Classe S', 'Classe T', 'Classe V', 'Classe X', 'EQA', 'EQB', 'EQC', 'EQE', 'EQS', 'EQV', 'GLA', 'GLB', 'GLC', 'GLC Coupé', 'GLE', 'GLE Coupé', 'GLK', 'GLS', 'ML', 'SL', 'SLC', 'SLK', 'Sprinter', 'Vito'],
+  'Mini': ['Aceman', 'Cabrio', 'Clubman', 'Cooper', 'Countryman', 'Coupé', 'Paceman', 'Roadster'],
+  'Mitsubishi': ['ASX', 'Colt', 'Eclipse Cross', 'Grandis', 'i-MiEV', 'L200', 'Lancer', 'Outlander', 'Pajero', 'Space Star'],
+  'Nissan': ['370Z', 'Ariya', 'Evalia', 'GT-R', 'Juke', 'Leaf', 'Micra', 'Navara', 'Note', 'NV200', 'Pulsar', 'Qashqai', 'Townstar', 'X-Trail'],
+  'Opel': ['Adam', 'Agila', 'Ampera', 'Antara', 'Astra', 'Cascada', 'Combo', 'Corsa', 'Crossland', 'Frontera', 'Grandland', 'Insignia', 'Karl', 'Meriva', 'Mokka', 'Movano', 'Vivaro', 'Zafira', 'Zafira Life'],
+  'Peugeot': ['108', '2008', '208', '3008', '301', '308', '4008', '408', '5008', '508', 'Bipper', 'Boxer', 'Expert', 'iOn', 'Partner', 'RCZ', 'Rifter', 'Traveller'],
+  'Porsche': ['718 Boxster', '718 Cayman', '911', 'Boxster', 'Cayenne', 'Cayman', 'Macan', 'Panamera', 'Taycan'],
+  'Renault': ['4', '5', 'Arkana', 'Austral', 'Captur', 'Clio', 'Espace', 'Express', 'Fluence', 'Kadjar', 'Kangoo', 'Koleos', 'Laguna', 'Master', 'Mégane', 'Mégane E-Tech', 'Rafale', 'Scénic', 'Symbioz', 'Talisman', 'Trafic', 'Twingo', 'Twizy', 'Zoe'],
+  'Seat': ['Alhambra', 'Arona', 'Ateca', 'Ibiza', 'Leon', 'Mii', 'Tarraco', 'Toledo'],
+  'Škoda': ['Citigo', 'Elroq', 'Enyaq', 'Fabia', 'Kamiq', 'Karoq', 'Kodiaq', 'Octavia', 'Rapid', 'Roomster', 'Scala', 'Superb', 'Yeti'],
+  'Smart': ['#1', '#3', '#5', 'ForFour', 'ForTwo', 'ForTwo Cabrio', 'Roadster'],
+  'Subaru': ['BRZ', 'Crosstrek', 'Forester', 'Impreza', 'Levorg', 'Outback', 'Solterra', 'Trezia', 'WRX', 'XV'],
+  'Suzuki': ['Across', 'Alto', 'Baleno', 'Celerio', 'e Vitara', 'Ignis', 'Jimny', 'S-Cross', 'Splash', 'Swace', 'Swift', 'SX4 S-Cross', 'Vitara'],
+  'Tesla': ['Cybertruck', 'Model 3', 'Model S', 'Model X', 'Model Y'],
+  'Toyota': ['Auris', 'Avensis', 'Aygo', 'Aygo X', 'bZ4X', 'C-HR', 'Camry', 'Corolla', 'Corolla Cross', 'GR86', 'GT86', 'Highlander', 'Hilux', 'iQ', 'Land Cruiser', 'Mirai', 'Prius', 'Prius+', 'Proace', 'Proace City', 'RAV4', 'Supra', 'Urban Cruiser', 'Verso', 'Verso-S', 'Yaris', 'Yaris Cross'],
+  'Volkswagen': ['Amarok', 'Arteon', 'Beetle', 'Caddy', 'California', 'Caravelle', 'CC', 'Crafter', 'Eos', 'Golf', 'Golf Plus', 'Golf Sportsvan', 'Golf Variant', 'ID. Buzz', 'ID.3', 'ID.4', 'ID.5', 'ID.7', 'Jetta', 'Multivan', 'Passat', 'Phaeton', 'Polo', 'Scirocco', 'Sharan', 'T-Cross', 'T-Roc', 'Taigo', 'Tayron', 'Tiguan', 'Tiguan Allspace', 'Touareg', 'Touran', 'Transporter', 'up!'],
+  'Volvo': ['C30', 'C40', 'C70', 'EC40', 'ES90', 'EX30', 'EX40', 'EX90', 'S60', 'S80', 'S90', 'V40', 'V40 Cross Country', 'V60', 'V60 Cross Country', 'V70', 'V90', 'V90 Cross Country', 'XC40', 'XC60', 'XC70', 'XC90']
+};

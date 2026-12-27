@@ -599,6 +599,49 @@
     color: var(--color-accent);
     cursor: pointer;
   }
+  /* Tendina modello con ricerca */
+  .field[data-field="modello"] { scroll-margin-top: 92px; }
+  .combo { position: relative; }
+  .combo input:disabled { opacity: 0.6; cursor: not-allowed; }
+  .combo.is-list input {
+    padding-right: 40px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f2937' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;
+  }
+  .combo-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: min(264px, 40vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: #fff;
+    color: var(--color-secondary-text);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.35);
+  }
+  .combo-list li { padding: 11px 16px; font-size: 15px; cursor: pointer; }
+  .combo-list li:hover,
+  .combo-list li.active { background: #EAF0FA; }
+  .combo-list li[aria-selected="true"] { font-weight: 600; }
+  .combo-list li.combo-empty { color: #6b7280; cursor: default; background: none; }
+  .combo-list li.combo-other { border-top: 1px solid #e5e7eb; color: var(--color-primary); font-weight: 600; }
+  .combo-back {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 2px 0;
+    font-family: var(--font-main);
+    font-size: 13px;
+    color: var(--color-accent);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   .field-hint {
     font-size: 12px;
     font-weight: 400;
@@ -1398,9 +1441,15 @@
                     <span class="field-error">Seleziona la marca dell'auto</span>
                   </div>
                   <div class="field" data-field="modello">
-                    <label>Modello <span class="required">*</span></label>
-                    <input type="text" name="modello" placeholder="Es. Panda, Golf, 500..." required>
-                    <span class="field-error">Inserisci il modello dell'auto</span>
+                    <label for="modello">Modello <span class="required">*</span></label>
+                    <div class="combo">
+                      <input type="text" id="modello" name="modello" placeholder="Prima scegli la marca" required disabled
+                             autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="modelloList">
+                      <ul class="combo-list" id="modelloList" role="listbox" aria-label="Modelli" hidden></ul>
+                    </div>
+                    <span class="field-error" id="modelloError">Scegli il modello dall'elenco</span>
+                    <button type="button" class="combo-back" id="modelloBack" hidden>← Torna all'elenco modelli</button>
                   </div>
                   <div class="field" data-field="anno">
                     <label>Anno di immatricolazione <span class="required">*</span></label>
@@ -1733,6 +1782,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="assets/modelli.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1958,7 +2008,9 @@
     if (header) header.disabled = false;
   }
 
-  function openStep(stepNum) {
+  // options.scroll = false quando lo step si apre da solo al caricamento:
+  // la pagina deve partire dall'alto, non saltare al form.
+  function openStep(stepNum, options) {
     stepEls.forEach(function (stepEl) {
       var n = parseInt(stepEl.dataset.wizardStep, 10);
       var header = stepEl.querySelector('.wizard-step-header');
@@ -1969,7 +2021,9 @@
     });
     progressFill.style.width = (stepNum / 3 * 100) + '%';
     var target = form.querySelector('.wizard-step[data-wizard-step="' + stepNum + '"]');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (target && !(options && options.scroll === false)) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   stepEls.forEach(function (stepEl) {
@@ -2008,6 +2062,10 @@
     }
     if (isValid && input.name === 'prezzo_desiderato' && input.value.trim()) {
       isValid = /^\d+$/.test(input.value.trim());
+    }
+
+    if (isValid && input.name === 'modello' && !isFreeModel()) {
+      isValid = !!findModel(input.value);
     }
 
     fieldEl.classList.toggle('invalid', !isValid);
@@ -2095,6 +2153,178 @@
     });
   });
 
+  /* ---------- Modello: tendina filtrabile in base alla marca ---------- */
+  var CAR_MODELS = window.CAR_MODELS || {};
+  var marcaSelect = form.querySelector('select[name="marca"]');
+  var modelInput = document.getElementById('modello');
+  var modelList = document.getElementById('modelloList');
+  var modelBack = document.getElementById('modelloBack');
+  var modelError = document.getElementById('modelloError');
+  var modelField = modelInput.closest('[data-field]');
+  var manualModel = false; // l'utente ha scelto "non è in elenco"
+  var activeOption = -1;
+
+  // Confronto tollerante: ignora maiuscole, accenti, spazi e trattini
+  // ("cmax" trova "C-Max", "megane" trova "Mégane").
+  function normalizeModel(text) {
+    return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9#+]/g, '');
+  }
+
+  function modelsForBrand() {
+    return CAR_MODELS[marcaSelect.value] || [];
+  }
+
+  // Testo libero per la marca "Altro", per chi non trova il modello, o se
+  // l'elenco non è stato caricato: il form non deve mai bloccarsi.
+  function isFreeModel() {
+    return manualModel || (!!marcaSelect.value && !modelsForBrand().length);
+  }
+
+  function findModel(value) {
+    var wanted = normalizeModel(value);
+    if (!wanted) return null;
+    return modelsForBrand().filter(function (m) { return normalizeModel(m) === wanted; })[0] || null;
+  }
+
+  function syncModelField() {
+    var free = isFreeModel();
+    modelInput.disabled = !marcaSelect.value;
+    modelInput.placeholder = !marcaSelect.value ? 'Prima scegli la marca'
+      : marcaSelect.value === 'Altro' ? 'Scrivi marca e modello'
+      : free ? 'Scrivi il modello' : 'Cerca o scegli il modello';
+    modelInput.closest('.combo').classList.toggle('is-list', !!marcaSelect.value && !free);
+    modelError.textContent = free ? "Inserisci il modello dell'auto" : "Scegli il modello dall'elenco";
+    modelBack.hidden = !(manualModel && modelsForBrand().length);
+  }
+
+  function closeModelList() {
+    modelList.hidden = true;
+    activeOption = -1;
+    modelInput.setAttribute('aria-expanded', 'false');
+    modelInput.removeAttribute('aria-activedescendant');
+  }
+
+  function setActiveOption(index) {
+    var options = modelList.querySelectorAll('[role="option"]');
+    if (!options.length) return;
+    activeOption = (index + options.length) % options.length;
+    Array.prototype.forEach.call(options, function (li, i) { li.classList.toggle('active', i === activeOption); });
+    modelInput.setAttribute('aria-activedescendant', options[activeOption].id);
+    options[activeOption].scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+
+  function addOption(text, className, onPick) {
+    var li = document.createElement('li');
+    li.id = 'modello-opt-' + modelList.children.length;
+    li.textContent = text;
+    if (className) li.className = className;
+    if (onPick) {
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', text === modelInput.value ? 'true' : 'false');
+      li.addEventListener('click', onPick);
+    }
+    modelList.appendChild(li);
+  }
+
+  function openModelList(filterText) {
+    if (modelInput.disabled || isFreeModel()) return closeModelList();
+    var query = normalizeModel(filterText || '');
+    var matches = modelsForBrand().filter(function (m) { return normalizeModel(m).indexOf(query) !== -1; });
+    // Prima i modelli che iniziano con quanto digitato
+    matches.sort(function (a, b) {
+      return (normalizeModel(a).indexOf(query) === 0 ? 0 : 1) - (normalizeModel(b).indexOf(query) === 0 ? 0 : 1);
+    });
+
+    modelList.innerHTML = '';
+    matches.forEach(function (m) { addOption(m, '', function () { chooseModel(m); }); });
+    if (!matches.length) addOption('Nessun modello trovato', 'combo-empty');
+    addOption('Il mio modello non è in elenco', 'combo-other', chooseManualModel);
+
+    modelList.hidden = false;
+    modelList.scrollTop = 0;
+    activeOption = -1;
+    modelInput.removeAttribute('aria-activedescendant');
+    modelInput.setAttribute('aria-expanded', 'true');
+    if (query && matches.length) setActiveOption(0);
+  }
+
+  function chooseModel(name) {
+    modelInput.value = name;
+    closeModelList();
+    modelField.classList.remove('invalid');
+    saveState();
+  }
+
+  function chooseManualModel() {
+    manualModel = true;
+    syncModelField();
+    closeModelList();
+    modelField.classList.remove('invalid');
+    saveState();
+    modelInput.focus();
+  }
+
+  marcaSelect.addEventListener('change', function () {
+    manualModel = false;
+    modelInput.value = '';
+    modelField.classList.remove('invalid');
+    closeModelList();
+    syncModelField();
+    saveState();
+  });
+
+  modelInput.addEventListener('focus', function () {
+    openModelList('');
+    // Su mobile porta il campo in alto, così la tastiera non copre l'elenco
+    if (!isFreeModel() && window.innerWidth < 640) modelField.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  modelInput.addEventListener('click', function () {
+    if (modelList.hidden) openModelList('');
+  });
+  modelInput.addEventListener('input', function () { openModelList(modelInput.value); });
+  modelInput.addEventListener('blur', function () {
+    closeModelList();
+    if (isFreeModel() || !modelInput.value.trim()) return;
+    var match = findModel(modelInput.value);
+    if (match) chooseModel(match);
+    else modelField.classList.add('invalid');
+  });
+  modelInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (modelList.hidden) openModelList('');
+      setActiveOption(activeOption + (e.key === 'ArrowDown' ? 1 : -1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); // Invio sceglie il modello, non invia il form
+      var active = modelList.querySelector('li.active');
+      if (!modelList.hidden && active) active.click();
+      else modelInput.blur();
+    } else if (e.key === 'Escape') {
+      closeModelList();
+    }
+  });
+  // Toccare l'elenco non deve togliere il focus al campo prima del click
+  modelList.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  modelBack.addEventListener('click', function () {
+    manualModel = false;
+    modelInput.value = '';
+    syncModelField();
+    saveState();
+    modelInput.focus();
+  });
+
+  // Dopo il ripristino dei dati salvati: un modello non presente in elenco
+  // vuol dire che era stato scritto a mano.
+  function restoreModelField() {
+    var value = modelInput.value;
+    var match = findModel(value);
+    if (match) modelInput.value = match;
+    manualModel = !!value && !match && modelsForBrand().length > 0;
+    syncModelField();
+  }
+
+  syncModelField();
+
   /* ---------- Persistenza in localStorage ---------- */
   function saveState() {
     try {
@@ -2124,6 +2354,8 @@
         else el.value = snapshot.native[name];
       });
     }
+
+    restoreModelField();
 
     var stepData = snapshot.step2 || {};
     state.step2 = stepData;
@@ -2155,17 +2387,17 @@
         form.querySelectorAll('.wizard-question, [data-field]').forEach(function (el) { el.classList.remove('invalid'); });
         setStepComplete(2, true);
         unlockStep(3);
-        openStep(3);
+        openStep(3, { scroll: false });
       } else {
         form.querySelectorAll('.wizard-question, [data-field]').forEach(function (el) { el.classList.remove('invalid'); });
-        openStep(2);
+        openStep(2, { scroll: false });
       }
     } else {
       form.querySelectorAll('.wizard-question, [data-field]').forEach(function (el) { el.classList.remove('invalid'); });
     }
   }
 
-  openStep(1);
+  openStep(1, { scroll: false });
   restoreState();
 
   /* ---------- Submit ---------- */
@@ -2191,6 +2423,11 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!validateStep1()) {
+      openStep(1);
+      showToast('Controlla i dati del veicolo.', true);
+      return;
+    }
     if (!validateStep3()) {
       showToast('Compila i campi obbligatori per continuare.', true);
       return;

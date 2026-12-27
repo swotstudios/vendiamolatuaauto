@@ -723,7 +723,7 @@
     <div id="anTips"></div>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="anCampaignsPanel" hidden>
     <h3>Campagne</h3>
     <p class="hint" id="anCampaignsHint">Spesa su Meta e richieste arrivate dalla stessa campagna.</p>
     <div id="anCampaigns"></div>
@@ -2337,9 +2337,13 @@ function renderAnalytics(panoramica, meta, form) {
   kpis.textContent = '';
   kpis.appendChild(kpi('Richieste', numero.format(richieste),
     `negli ultimi ${anGiorni} giorni`));
-  kpis.appendChild(kpi('Costo per richiesta',
-    cpl === null ? '—' : euroPreciso.format(cpl),
-    spesa > 0 ? `${euroPreciso.format(spesa)} spesi` : 'nessuna spesa registrata'));
+  // Senza dati di spesa questo riquadro mostrerebbe solo un trattino:
+  // meglio non occupare spazio con una casella vuota.
+  if (spesa > 0) {
+    kpis.appendChild(kpi('Costo per richiesta',
+      cpl === null ? '—' : euroPreciso.format(cpl),
+      `${euroPreciso.format(spesa)} spesi`));
+  }
   kpis.appendChild(kpi('Hanno visto l\'offerta', numero.format(Number(f.offerte_viste) || 0),
     `${percento(Number(f.offerte_viste), Number(f.email_inviate))}% di chi l'ha ricevuta`));
   kpis.appendChild(kpi('Vogliono essere contattati', numero.format(Number(f.consensi) || 0),
@@ -2348,6 +2352,9 @@ function renderAnalytics(panoramica, meta, form) {
     Number(f.valore_venduto) > 0 ? `${money(f.valore_venduto)} di valore` : 'nessuna ancora'));
 
   /* Grafico */
+  document.getElementById('anChartHint').textContent = spesa > 0
+    ? 'Barre: richieste ricevute. Linea: costo per richiesta.'
+    : 'Quante richieste sono arrivate ogni giorno.';
   disegnaGrafico(document.getElementById('anChart'), panoramica.giornaliero || []);
 
   /* Funnel commerciale */
@@ -2386,11 +2393,13 @@ function renderAnalytics(panoramica, meta, form) {
     contTips.appendChild(d);
   });
 
-  /* Campagne */
+  /* Campagne — l'intero pannello sparisce finché Meta non è collegato:
+     chiedere un token in mezzo ai dati è un invito, non un'informazione. */
+  document.getElementById('anCampaignsPanel').hidden = !meta.collegato;
   const contCamp = document.getElementById('anCampaigns');
   contCamp.textContent = '';
   if (!meta.collegato) {
-    contCamp.appendChild(boxMeta());
+    // niente da mostrare
   } else if (!(meta.campagne || []).length) {
     contCamp.innerHTML = '<p class="hint">Nessuna campagna con spesa nel periodo.</p>';
   } else {
@@ -2458,23 +2467,6 @@ function renderAnalytics(panoramica, meta, form) {
 
   /* Heatmap */
   renderClarity();
-}
-
-/** Istruzioni per collegare Meta, finché non è collegato. */
-function boxMeta() {
-  const d = document.createElement('div');
-  d.className = 'setup-box';
-  d.innerHTML = '<h4>Meta Ads non è ancora collegato</h4>'
-    + '<ol>'
-    + '<li>Vai su <code>business.facebook.com</code> → Impostazioni business → Utenti → Utenti di sistema</li>'
-    + '<li>Crea un utente di sistema, assegnagli l\'account <code>Vendiamolatuaauto.com</code> '
-    + 'con accesso in lettura</li>'
-    + '<li>Genera un token con i permessi <code>ads_read</code> e <code>read_insights</code>, '
-    + 'senza scadenza</li>'
-    + '<li>Su Vercel aggiungi due variabili: <code>META_ACCESS_TOKEN</code> con il token e '
-    + '<code>META_AD_ACCOUNT_ID</code> con <code>533234671476966</code></li>'
-    + '</ol>';
-  return d;
 }
 
 function renderClarity() {

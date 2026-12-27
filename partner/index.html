@@ -229,8 +229,8 @@
 "use strict";
 
 /* Stessa impostazione di /admin: login con la chiave pubblica, e tutti i dati
-   dalle route /api/partner/*, che verificano il token lato server e
-   restituiscono soltanto le richieste di questo rivenditore. */
+   dalla route /api/partner, che verifica il token lato server e
+   restituisce soltanto le richieste di questo rivenditore. */
 
 const SESSION_KEY = 'vlta_partner_session';
 let config = null;
@@ -733,7 +733,7 @@ function openDetail(id) {
     salva.disabled = true;
     salva.textContent = 'Salvataggio…';
     try {
-      const data = await apiFetch('/api/partner/outcome', {
+      const data = await apiFetch('/api/partner', {
         method: 'POST',
         body: JSON.stringify({
           leadId: lead.id,
@@ -764,7 +764,7 @@ function openDetail(id) {
 /* ---------- Avvio ---------- */
 async function load() {
   try {
-    const data = await apiFetch('/api/partner/leads');
+    const data = await apiFetch('/api/partner');
     leads = data.leads || [];
     document.getElementById('dealerName').textContent = data.dealer?.name || 'Le tue richieste';
     document.getElementById('dealerWho').textContent = readSession()?.email || '';

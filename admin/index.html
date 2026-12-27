@@ -1601,7 +1601,7 @@ function renderAssignmentSection(lead) {
     btn.disabled = true;
     btn.textContent = 'Invio…';
     try {
-      const data = await apiFetch('/api/admin/assign', {
+      const data = await apiFetch('/api/admin/dealers', {
         method: 'POST',
         body: JSON.stringify({ leadId: lead.id, dealerId }),
       });

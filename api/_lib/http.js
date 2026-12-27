@@ -31,8 +31,9 @@ export async function readJsonBody(req) {
 
 /** Rifiuta i metodi HTTP non previsti dalla route. */
 export function requireMethod(req, res, method) {
-  if (req.method === method) return true;
-  res.setHeader('Allow', method);
+  const consentiti = Array.isArray(method) ? method : [method];
+  if (consentiti.includes(req.method)) return true;
+  res.setHeader('Allow', consentiti.join(', '));
   sendJson(res, 405, { error: 'Metodo non consentito' });
   return false;
 }

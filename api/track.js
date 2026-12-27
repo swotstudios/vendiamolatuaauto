@@ -93,7 +93,11 @@ export default async function handler(req, res) {
 
     const utm = body.utm && typeof body.utm === 'object' ? body.utm : {};
 
-    await db('funnel_events', {
+    // on_conflict dice a PostgREST su quale vincolo risolvere: senza, il
+    // "ignore-duplicates" qui sotto non ha effetto e un passo già registrato
+    // fa fallire l'inserimento. Succede di continuo, perché basta ricaricare
+    // la pagina perché "landing" si ripeta.
+    await db('funnel_events?on_conflict=session_id,step', {
       method: 'POST',
       body: {
         session_id: sessionId,

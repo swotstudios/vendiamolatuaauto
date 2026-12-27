@@ -9,6 +9,79 @@
 import { db, HttpError } from './_lib/supabase.js';
 import { mapFormToLead, describeVehicle } from './_lib/leadMapper.js';
 import { sendJson, sendError, readJsonBody, requireMethod } from './_lib/http.js';
+import { sendEmail, isEmailConfigured } from './_lib/resend.js';
+
+/** Dove far arrivare l'avviso. Più indirizzi: separati da virgola. */
+const DESTINATARI_AVVISO = (process.env.LEAD_NOTIFY_TO || '')
+  .split(',').map((x) => x.trim()).filter(Boolean);
+
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * Avvisa per email che è arrivata una richiesta.
+ *
+ * Contiene i dati che servono per richiamare subito la persona, perché
+ * l'avviso ha senso solo se evita di dover aprire la dashboard per sapere
+ * chi chiamare. Il link porta comunque al dettaglio completo.
+ */
+function avvisoNuovaLead(lead) {
+  const auto = describeVehicle(lead) || 'Auto non specificata';
+  const nome = [lead.first_name, lead.last_name].filter(Boolean).join(' ') || 'Senza nome';
+  // Il prefisso è già unito al numero quando la lead viene composta.
+  const telefono = lead.phone || '';
+  const provenienza = lead.utm_campaign
+    ? `Campagna: ${lead.utm_campaign}`
+    : 'Arrivata senza campagna';
+
+  const righe = [
+    ['Nome', nome],
+    ['Telefono', telefono || '—'],
+    ['Email', lead.email || '—'],
+    ['Auto', auto],
+    ['Targa', lead.vehicle_plate || '—'],
+    ['CAP', lead.postal_code || '—'],
+    ['Prezzo desiderato', lead.desired_price ? `${lead.desired_price} €` : '—'],
+  ];
+
+  const html = `<!doctype html><html lang="it"><body style="margin:0;padding:24px;
+    background:#f4f6f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c2733">
+    <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;
+      border:1px solid #dce2ea;overflow:hidden">
+      <div style="background:#0f2d52;color:#fff;padding:18px 22px">
+        <div style="font-size:17px;font-weight:600">Nuova richiesta di valutazione</div>
+        <div style="font-size:13px;opacity:.8;margin-top:2px">${esc(provenienza)}</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:14.5px">
+        ${righe.map(([k, v]) => `<tr>
+          <td style="padding:11px 22px;color:#6b7280;width:40%;border-top:1px solid #f0f3f7">${esc(k)}</td>
+          <td style="padding:11px 22px;font-weight:600;border-top:1px solid #f0f3f7">${esc(v)}</td>
+        </tr>`).join('')}
+      </table>
+      <div style="padding:20px 22px;border-top:1px solid #f0f3f7">
+        <a href="https://www.vendiamolatuaauto.com/admin/"
+           style="display:inline-block;background:#0f2d52;color:#fff;text-decoration:none;
+           padding:11px 22px;border-radius:8px;font-weight:600;font-size:14.5px">Apri la dashboard</a>
+      </div>
+    </div></body></html>`;
+
+  const text = [
+    'Nuova richiesta di valutazione',
+    provenienza,
+    '',
+    ...righe.map(([k, v]) => `${k}: ${v}`),
+    '',
+    'Dashboard: https://www.vendiamolatuaauto.com/admin/',
+  ].join('\n');
+
+  return {
+    subject: `Nuova lead: ${nome} — ${auto}`,
+    html,
+    text,
+    // Rispondendo all'avviso si scrive direttamente alla persona.
+    replyTo: lead.email || undefined,
+  };
+}
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, 'POST')) return;
@@ -50,6 +123,14 @@ export default async function handler(req, res) {
       });
     } catch (eventError) {
       console.error('[api/lead] evento lead_created non registrato', eventError);
+    }
+
+    // L'avviso è l'ultima cosa e non blocca nulla: se Resend è lento o fermo,
+    // la lead è già salvata e chi ha compilato vede comunque la conferma.
+    if (DESTINATARI_AVVISO.length && isEmailConfigured()) {
+      const messaggio = avvisoNuovaLead(row);
+      Promise.all(DESTINATARI_AVVISO.map((to) => sendEmail({ to, ...messaggio })))
+        .catch((e) => console.error('[api/lead] avviso non inviato', e));
     }
 
     return sendJson(res, 201, { ok: true, id: row.id });

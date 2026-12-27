@@ -267,7 +267,7 @@
     gap: 12px;
     margin-bottom: 32px;
   }
-  .hero-extra .hero-bullets { gap: 8px; margin-bottom: 14px; }
+  .hero-extra .hero-bullets { gap: 8px; margin-bottom: 0; }
   .hero-bullets li {
     display: flex;
     align-items: center;
@@ -279,64 +279,58 @@
   .hero-bullets svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--color-primary); }
 
   /* ---------- Video "come funziona" ---------- */
-  .video-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: var(--font-main);
-    font-size: 15px;
+  .video-section { padding: 56px 0; background: #fff; }
+  .video-title {
+    font-size: 22px;
     font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
     color: var(--color-primary);
-    cursor: pointer;
+    margin-bottom: 18px;
   }
-  .video-link-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--color-primary);
-    color: #FFF644;
-    font-size: 11px;
+  .video-title::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--color-accent);
+    margin: 10px auto 0;
   }
-  .video-link span:last-child { text-decoration: underline; }
-  .video-dialog {
-    margin: auto;
-    padding: 0;
-    border: none;
-    background: transparent;
-    overflow: visible;
-    width: min(90vw, calc(80vh * 9 / 16));
+  .video-frame {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15,45,82,0.28), 0 4px 14px rgba(15,45,82,0.12);
   }
-  .video-dialog::backdrop { background: rgba(10,31,59,0.85); }
-  .video-dialog video {
+  .video-frame video {
     display: block;
     width: 100%;
     aspect-ratio: 9 / 16;
     object-fit: cover;
-    border-radius: var(--radius-md);
     background: var(--color-primary);
   }
-  .video-close {
+  .video-play {
     position: absolute;
-    right: 0;
-    bottom: calc(100% + 8px);
-    width: 44px;
-    height: 44px;
+    left: 50%;
+    top: 42.5%; /* tra il titolo e Rombo nella copertina, senza coprirli */
+    transform: translate(-50%, -50%);
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: none;
     border-radius: 50%;
-    background: #fff;
+    background: #FFF644;
     color: var(--color-primary);
-    font-size: 18px;
+    box-shadow: 0 10px 30px rgba(15,45,82,0.45);
     cursor: pointer;
   }
-  .how-video { text-align: center; margin-top: 28px; }
-  .how-video .btn { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.5); }
+  .video-play svg { width: 26px; height: 26px; margin-left: 4px; }
 
   /* ---------- Trust bar ---------- */
   .trust-bar {
@@ -1245,7 +1239,10 @@
     /* Tutti i pulsanti della pagina: stessa larghezza e altezza */
     main .btn { width: 100%; min-height: 54px; padding: 14px 16px; font-size: 16px; white-space: normal; }
 
-    .hero { padding: 94px 0 40px; }
+    .hero { padding: 94px 0 28px; }
+    .video-section { padding: 32px 0 40px; }
+    .video-title { font-size: 20px; margin-bottom: 14px; }
+    .video-frame { max-width: min(100%, calc((100vh - 90px) * 9 / 16)); max-width: min(100%, calc((100svh - 90px) * 9 / 16)); }
     .hero-inner { gap: 18px; }
     .hero h1 { font-size: 28px; margin-bottom: 10px; }
     .hero-lead { font-size: 15.5px; line-height: 1.55; }
@@ -1389,8 +1386,18 @@
             Prima stima entro 24 ore
           </li>
         </ul>
-        <button type="button" class="video-link" data-video-open>
-          <span class="video-link-icon" aria-hidden="true">▶</span><span>Guarda come funziona</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="video-section" aria-labelledby="videoTitle">
+    <div class="container">
+      <h2 class="video-title" id="videoTitle">Come funziona in pochi secondi</h2>
+      <div class="video-frame">
+        <video src="assets/rombo.mp4" poster="assets/rombo-poster.jpg" controls controlsList="nodownload noplaybackrate" playsinline preload="metadata" aria-label="Video: come funziona il servizio"></video>
+        <button type="button" class="video-play" aria-label="Riproduci il video" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
         </button>
       </div>
     </div>
@@ -1491,9 +1498,6 @@
             <p>Il rivenditore potrà visionare l'auto, proporti l'acquisto diretto oppure indicarti una soluzione alternativa per venderla. Non sei obbligato ad accettare.</p>
           </div>
         </div>
-      </div>
-      <div class="how-video">
-        <button type="button" class="btn" data-video-open>▶ Guarda il video</button>
       </div>
     </div>
   </section>
@@ -1941,11 +1945,6 @@
     <span>P.IVA 05202650262</span>
   </div>
 </footer>
-
-<dialog class="video-dialog" id="videoDialog" aria-label="Come funziona in pochi secondi">
-  <button type="button" class="video-close" aria-label="Chiudi il video">✕</button>
-  <video src="assets/rombo.mp4" poster="assets/rombo-poster.jpg" controls controlsList="nodownload noplaybackrate" playsinline preload="none"></video>
-</dialog>
 
 <div class="toast" id="toast"></div>
 
@@ -2647,130 +2646,26 @@
   ctaObserver.observe(document.getElementById('heroQuick'));
   ctaObserver.observe(form);
 
-  /* ---------- Video: si apre al tocco, con audio ---------- */
-  var videoDialog = document.getElementById('videoDialog');
-  var video = videoDialog.querySelector('video');
-  document.querySelectorAll('[data-video-open]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      videoDialog.showModal();
-      video.currentTime = 0;
-      var playing = video.play();
-      if (playing) playing.catch(function () {}); // restano i controlli
-    });
-  });
-  videoDialog.querySelector('.video-close').addEventListener('click', function () { videoDialog.close(); });
-  videoDialog.addEventListener('click', function (e) { if (e.target === videoDialog) videoDialog.close(); });
-  videoDialog.addEventListener('close', function () { video.pause(); });
-
-  /* ---------- Submit ---------- */
-  // Le lead vengono salvate su Supabase dalla funzione serverless /api/lead.
-  // La landing non parla mai direttamente col database e non conosce nessuna
-  // chiave: tutto passa dal server.
-  var LEAD_ENDPOINT = '/api/lead';
-
-  // Parametri di campagna presenti nell'URL di atterraggio, se ci sono.
-  function readTracking() {
-    var tracking = {};
-    try {
-      var params = new URLSearchParams(window.location.search);
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (key) {
-        var value = params.get(key);
-        if (value) tracking[key] = value;
-      });
-    } catch (e) {
-      // URLSearchParams non disponibile: si prosegue senza tracciamento
-    }
-    return tracking;
+  /* ---------- Video: parte solo al tocco ---------- */
+  var video = document.querySelector('.video-frame video');
+  var videoPlay = document.querySelector('.video-play');
+  // Prima del primo avvio si vede solo il pulsante grande, poi i controlli normali
+  video.controls = false;
+  videoPlay.hidden = false;
+  function showVideoControls() {
+    videoPlay.hidden = true;
+    video.controls = true;
   }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!validateStep1()) {
-      openStep(1);
-      showToast('Controlla i dati del veicolo.', true);
-      return;
-    }
-    if (!validateStep3()) {
-      showToast('Compila i campi obbligatori per continuare.', true);
-      return;
-    }
-
-    var nativeData = {};
-    form.querySelectorAll('input, select').forEach(function (el) {
-      if (!el.name) return;
-      nativeData[el.name] = el.type === 'checkbox' ? el.checked : el.value;
-    });
-
-    var payload = {
-      step1: {
-        marca: nativeData.marca || null,
-        modello: nativeData.modello || null,
-        anno: nativeData.anno || null,
-        km: nativeData.km || null
-      },
-      step2: {
-        librettoManutenzione: state.step2.librettoManutenzione || null,
-        revisione: state.step2.revisione || null,
-        tipoVenditore: state.step2.tipoVenditore ? state.step2.tipoVenditore.toLowerCase() : null,
-        partitaIva: state.step2.partitaIva || null,
-        leasing: state.step2.leasing || null,
-        incidenti: state.step2.incidenti || null,
-        guidabile: state.step2.guidabile || null,
-        condizioniGenerali: state.step2.condizioniGenerali || null,
-        problemiMeccanici: state.step2.problemiMeccanici || null,
-        descrizioneProblema: state.step2.descrizioneProblema || null,
-        coloreEsterno: state.step2.coloreEsterno || null
-      },
-      step3: {
-        targa: nativeData.targa || null,
-        nomeCognome: nativeData.nome || null,
-        email: nativeData.email || null,
-        cap: nativeData.cap || null,
-        prefisso: nativeData.prefisso || null,
-        telefono: nativeData.telefono || null,
-        prezzoDesiderato: nativeData.prezzo_desiderato || null,
-        accettaTermini: !!nativeData.termini
-      },
-      tracking: readTracking(),
-      website: nativeData.website || '',
-      timestamp: new Date().toISOString()
-    };
-
-    var submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Invio in corso...';
-
-    function onSuccess() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      document.getElementById('wizard').hidden = true;
-      form.querySelector('.progress-bar-track').hidden = true;
-      successBox.classList.add('active');
-      showToast('Richiesta inviata con successo!');
-    }
-
-    function onError() {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Richiedi la tua valutazione →';
-      showToast('Si è verificato un errore. Riprova.', true);
-    }
-
-    fetch(LEAD_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          if (!res.ok) throw new Error(data.error || 'Network error');
-          onSuccess();
-        });
-      })
-      .catch(function (error) {
-        console.error('Invio lead non riuscito:', error);
-        onError();
-      });
+  videoPlay.addEventListener('click', function () {
+    showVideoControls();
+    var playing = video.play();
+    if (playing) playing.catch(function () {}); // restano i controlli
   });
-
+  video.addEventListener('play', showVideoControls);
+  // Uscendo dalla schermata si ferma, così l'audio non continua sul form
+  new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting && !video.paused) video.pause();
+  }).observe(video);
 
 })();
 </script>

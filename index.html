@@ -2751,6 +2751,183 @@
     if (!entries[0].isIntersecting && !video.paused) video.pause();
   }).observe(video);
 
+  /* ---------- Submit ---------- */
+  // Le lead vengono salvate su Supabase dalla funzione serverless /api/lead.
+  // La landing non parla mai direttamente col database e non conosce nessuna
+  // chiave: tutto passa dal server.
+  var LEAD_ENDPOINT = '/api/lead';
+
+  // Parametri di campagna presenti nell'URL di atterraggio, se ci sono.
+  function readTracking() {
+    var tracking = {};
+    try {
+      var params = new URLSearchParams(window.location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (key) {
+        var value = params.get(key);
+        if (value) tracking[key] = value;
+      });
+    } catch (e) {
+      // URLSearchParams non disponibile: si prosegue senza tracciamento
+    }
+    return tracking;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validateStep1()) {
+      openStep(1);
+      showToast('Controlla i dati del veicolo.', true);
+      return;
+    }
+    if (!validateStep3()) {
+      showToast('Compila i campi obbligatori per continuare.', true);
+      return;
+    }
+
+    var nativeData = {};
+    form.querySelectorAll('input, select').forEach(function (el) {
+      if (!el.name) return;
+      nativeData[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+
+    var payload = {
+      step1: {
+        marca: nativeData.marca || null,
+        modello: nativeData.modello || null,
+        anno: nativeData.anno || null,
+        km: nativeData.km || null
+      },
+      step2: {
+        librettoManutenzione: state.step2.librettoManutenzione || null,
+        revisione: state.step2.revisione || null,
+        tipoVenditore: state.step2.tipoVenditore ? state.step2.tipoVenditore.toLowerCase() : null,
+        partitaIva: state.step2.partitaIva || null,
+        leasing: state.step2.leasing || null,
+        incidenti: state.step2.incidenti || null,
+        guidabile: state.step2.guidabile || null,
+        condizioniGenerali: state.step2.condizioniGenerali || null,
+        problemiMeccanici: state.step2.problemiMeccanici || null,
+        descrizioneProblema: state.step2.descrizioneProblema || null,
+        coloreEsterno: state.step2.coloreEsterno || null
+      },
+      step3: {
+        targa: nativeData.targa || null,
+        nomeCognome: nativeData.nome || null,
+        email: nativeData.email || null,
+        cap: nativeData.cap || null,
+        prefisso: nativeData.prefisso || null,
+        telefono: nativeData.telefono || null,
+        prezzoDesiderato: nativeData.prezzo_desiderato || null,
+        accettaTermini: !!nativeData.termini
+      },
+      tracking: readTracking(),
+      website: nativeData.website || '',
+      timestamp: new Date().toISOString()
+    };
+
+    var submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Invio in corso...';
+
+    function onSuccess() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById('wizard').hidden = true;
+      form.querySelector('.progress-bar-track').hidden = true;
+      successBox.classList.add('active');
+      showToast('Richiesta inviata con successo!');
+    }
+
+    function onError() {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Richiedi la tua valutazione →';
+      showToast('Si è verificato un errore. Riprova.', true);
+    }
+
+    fetch(LEAD_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error(data.error || 'Network error');
+          onSuccess();
+        });
+      })
+      .catch(function (error) {
+        console.error('Invio lead non riuscito:', error);
+        onError();
+      });
+  });
+
+  /* ---------- Percorso nel form ---------- */
+  // Serve a sapere dove le persone si fermano. Non raccoglie dati personali:
+  // la sessione è un numero casuale che muore con la scheda, e i passi sono
+  // soltanto "a che punto è arrivato", mai cosa ha scritto.
+  var passiFatti = {};
+
+  function sessione() {
+    try {
+      var id = sessionStorage.getItem('vlta_s');
+      if (!id) {
+        id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem('vlta_s', id);
+      }
+      return id;
+    } catch (e) {
+      return null; // navigazione privata o storage negato: non tracciamo
+    }
+  }
+
+  function segnaPasso(passo) {
+    if (passiFatti[passo]) return;
+    passiFatti[passo] = true;
+    var id = sessione();
+    if (!id) return;
+
+    var corpo = JSON.stringify({
+      s: id,
+      step: passo,
+      utm: readTracking ? {
+        source: readTracking().utm_source,
+        medium: readTracking().utm_medium,
+        campaign: readTracking().utm_campaign,
+        content: readTracking().utm_content
+      } : {},
+      device: window.innerWidth < 768 ? 'mobile' : 'desktop'
+    });
+
+    // keepalive perché l'ultimo passo parte mentre la pagina sta cambiando.
+    try {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: corpo,
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) { /* il form continua comunque */ }
+  }
+
+  segnaPasso('landing');
+
+  // Il primo dato scritto sull'auto segna l'inizio della compilazione.
+  ['marca', 'modello', 'anno', 'km'].forEach(function (campo) {
+    var el = form.querySelector('[name="' + campo + '"]');
+    if (el) {
+      el.addEventListener('input', function () { segnaPasso('form_start'); });
+      el.addEventListener('change', function () { segnaPasso('form_start'); });
+    }
+  });
+
+  // Aprire il riquadro successivo vuol dire aver completato quello prima.
+  var apriStep = openStep;
+  openStep = function (n, options) {
+    if (n === 2) segnaPasso('auto_fatta');
+    if (n === 3) segnaPasso('questionario_fatto');
+    return apriStep(n, options);
+  };
+
+
 })();
 </script>
 

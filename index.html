@@ -483,6 +483,9 @@
     .form-card { padding: 44px 50px; }
   }
 
+  .form-card .btn-primary { background: #FFF644; color: var(--color-primary); }
+  .form-card .btn-primary:hover { background: #F2E52E; color: var(--color-primary-dark); }
+
   @keyframes stepIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1127,17 +1130,20 @@
 
   /* ---------- Footer ---------- */
   footer {
-    background: var(--color-secondary-text);
+    background: var(--color-primary);
+    border-top: 3px solid var(--color-accent);
     color: #fff;
-    padding: 56px 0 24px;
+    padding: 48px 0 24px;
   }
   .footer-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
   }
+  .footer-logo { grid-column: 1 / -1; }
   @media (min-width: 768px) {
     .footer-inner {
+      display: flex;
       flex-direction: row;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -1145,7 +1151,7 @@
       row-gap: 34px;
     }
   }
-  .footer-logo img { height: 38px; margin-bottom: 14px; }
+  .footer-logo img { height: 60px; width: auto; margin-bottom: 14px; }
   .footer-logo p { font-size: 14px; color: rgba(255,255,255,0.6); max-width: 320px; line-height: 1.5; }
   .footer-col h4 { font-size: 14px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 14px; color: var(--color-accent); }
   .footer-col a {
@@ -1197,6 +1203,113 @@
     transform: translateX(-50%) translateY(0);
   }
   .toast.error { background: var(--color-red); }
+
+  /* ---------- Mobile ---------- */
+  .more-btn, .compare-tabs { display: none; }
+
+  @media (max-width: 639px) {
+    section { padding: 48px 0; }
+    section[id] { scroll-margin-top: 44px; }
+    .desk { display: none; }
+    .section-title { font-size: 26px; }
+    .section-subtitle { font-size: 15px; margin-bottom: 26px; }
+
+    /* Tutti i pulsanti della pagina: stessa larghezza e altezza */
+    main .btn { width: 100%; min-height: 54px; padding: 14px 16px; font-size: 16px; white-space: normal; }
+
+    .hero { padding: 106px 0 44px; }
+    .hero-inner { gap: 36px; }
+    .hero-content { display: flex; flex-direction: column; }
+    .hero h1 { font-size: 32px; margin-bottom: 14px; }
+    .hero-lead { font-size: 16px; margin-bottom: 20px; }
+    .hero-lead-strong { display: none; }
+    .hero-content .btn { order: 1; }
+    .hero-content .hero-bullets { order: 2; gap: 8px; margin: 18px 0 0; }
+    .hero-bullets li { font-size: 14.5px; }
+
+    .trust-bar { display: none; }
+
+    .value-prop-text .section-title { margin-bottom: 14px; }
+    .value-prop-text p { font-size: 15.5px; line-height: 1.65; margin-bottom: 12px; }
+    .value-prop-text .hero-bullets { margin-bottom: 14px; }
+    .value-prop-text .more { display: none; }
+    .value-prop-text .more.open { display: block; }
+    .more-btn {
+      display: block;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      margin-bottom: 14px;
+      font-family: var(--font-main);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .step-card { padding: 16px; }
+
+    .benefit-grid { gap: 12px; }
+    .benefit-card {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      align-content: start;
+      gap: 4px 14px;
+      padding: 16px;
+    }
+    .benefit-icon-wrap { width: 44px; height: 44px; margin: 0; grid-row: span 2; }
+    .benefit-icon { width: 22px; height: 22px; }
+    .benefit-card h3 { font-size: 16px; line-height: 1.3; }
+    .benefit-card p { font-size: 14px; line-height: 1.5; }
+    .benefit-reassurance { margin-top: 20px; }
+
+    /* Il form arriva subito dopo il titolo, la spiegazione va sotto */
+    .form-section { padding: 48px 0; }
+    .form-section > .container { display: flex; flex-direction: column; }
+    .form-intro { display: contents; }
+    .form-intro .section-title { margin-bottom: 20px; }
+    .form-intro .section-subtitle { display: none; }
+    .form-info-box { order: 1; margin: 16px 0 0; padding: 16px; }
+    .form-card { padding: 22px 16px; }
+
+    .compare-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 14px;
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+    }
+    .compare-tabs button {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: none;
+      font-family: var(--font-main);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-primary);
+      cursor: pointer;
+    }
+    .compare-tabs button[aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+    .comparison-grid[data-show="positive"] .comparison-col:not(.positive),
+    .comparison-grid[data-show="negative"] .comparison-col:not(.negative),
+    .comparison-grid[data-show="neutral"] .comparison-col:not(.neutral) { display: none; }
+    .comparison-col.fade-in { max-width: none; opacity: 1; transform: none; }
+    .comparison-header { padding: 14px; font-size: 16px; }
+    .comparison-list { padding: 18px 16px; gap: 14px; }
+    .comparison-list li { font-size: 14.5px; }
+    .comparison-list .icon { width: 22px; height: 22px; font-size: 12px; }
+    .comparison-cta { margin-top: 18px; }
+
+    .faq-list { gap: 10px; }
+    .faq-question { padding: 16px 18px; font-size: 15px; }
+
+    .footer-col a { margin-bottom: 0; padding: 8px 0; line-height: 1.4; }
+  }
 </style>
 </head>
 <body>
@@ -1217,7 +1330,7 @@
     <div class="container hero-inner">
       <div class="hero-content">
         <h1>Vuoi vendere la tua auto? <span>Ti aiutiamo noi</span>.</h1>
-        <p class="hero-lead">Basta perdite di tempo, trattative infinite e il rischio di imbattersi in persone poco serie. Compila il form in 2 minuti e ricevi entro 24 ore una prima stima indicativa della tua auto. Se la valutazione è in linea con le tue aspettative, ti mettiamo in contatto con un partner selezionato vicino a te, che potrà acquistarla direttamente oppure aiutarti a venderla.</p>
+        <p class="hero-lead"><span class="desk">Basta perdite di tempo, trattative infinite e il rischio di imbattersi in persone poco serie. </span>Compila il form in 2 minuti e ricevi entro 24 ore una prima stima indicativa della tua auto.<span class="desk"> Se la valutazione è in linea con le tue aspettative, ti mettiamo in contatto con un partner selezionato vicino a te, che potrà acquistarla direttamente oppure aiutarti a venderla.</span></p>
         <p class="hero-lead hero-lead-strong">Gratuitamente, senza vincoli e senza stress.</p>
         <ul class="hero-bullets">
           <li>
@@ -1270,8 +1383,9 @@
       <div class="value-prop-text fade-in">
         <h2 class="section-title">Un modo più semplice per vendere la tua auto</h2>
         <p>Ogni giorno migliaia di persone provano a vendere la propria auto da sole, ma si scontrano con trattative infinite, tempo perso dietro a messaggi e telefonate, e il rischio concreto di imbattersi in truffe o acquirenti poco seri.</p>
-        <p>Con vendiamolatuaauto.com è tutto più semplice: compili il form e ricevi entro 24 ore una prima stima indicativa della tua auto. Se la valutazione è in linea con le tue aspettative, ti mettiamo in contatto con un partner selezionato della tua zona, che potrà acquistarla direttamente occupandosi anche di tutta la burocrazia, oppure aiutarti a venderla senza le complicazioni del fai da te.</p>
+        <p class="more" id="more-semplice">Con vendiamolatuaauto.com è tutto più semplice: compili il form e ricevi entro 24 ore una prima stima indicativa della tua auto. Se la valutazione è in linea con le tue aspettative, ti mettiamo in contatto con un partner selezionato della tua zona, che potrà acquistarla direttamente occupandosi anche di tutta la burocrazia, oppure aiutarti a venderla senza le complicazioni del fai da te.</p>
         <p>È gratis. Senza impegno. E bastano 2 minuti per iniziare.</p>
+        <button type="button" class="more-btn" aria-expanded="false" aria-controls="more-semplice">Leggi di più</button>
       </div>
     </div>
   </section>
@@ -1602,7 +1716,7 @@
     <div class="container value-prop-grid">
       <div class="value-prop-text fade-in">
         <h2 class="section-title">Partner selezionati, non privati qualunque</h2>
-        <p>Se la prima stima è in linea con le tue aspettative, non ti mettiamo in contatto con il primo acquirente trovato online. La tua richiesta viene affidata a un rivenditore professionale selezionato della tua zona, che potrà visionare l'auto, proporti l'acquisto diretto oppure aiutarti a venderla.</p>
+        <p class="more" id="more-partner">Se la prima stima è in linea con le tue aspettative, non ti mettiamo in contatto con il primo acquirente trovato online. La tua richiesta viene affidata a un rivenditore professionale selezionato della tua zona, che potrà visionare l'auto, proporti l'acquisto diretto oppure aiutarti a venderla.</p>
         <ul class="hero-bullets">
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
@@ -1617,7 +1731,8 @@
             I tuoi dati vengono condivisi solo dopo la tua conferma
           </li>
         </ul>
-        <p><strong>Un contatto mirato, vicino a te, senza telefonate inutili e senza trattative con sconosciuti.</strong></p>
+        <p class="desk"><strong>Un contatto mirato, vicino a te, senza telefonate inutili e senza trattative con sconosciuti.</strong></p>
+        <button type="button" class="more-btn" aria-expanded="false" aria-controls="more-partner">Leggi di più</button>
         <a href="#form" class="btn btn-primary">Richiedi la tua valutazione</a>
       </div>
     </div>
@@ -1641,6 +1756,11 @@
     <div class="container">
       <h2 class="section-title fade-in">Vendere da soli vs Vendiamolatuaauto.com</h2>
       <p class="section-subtitle fade-in">Perché affidarsi a noi conviene davvero.</p>
+      <div class="compare-tabs" role="group" aria-label="Scegli cosa confrontare">
+        <button type="button" data-compare="positive" aria-pressed="true">Con noi</button>
+        <button type="button" data-compare="negative" aria-pressed="false">Da soli</button>
+        <button type="button" data-compare="neutral" aria-pressed="false">Permuta</button>
+      </div>
       <div class="comparison-grid">
         <div class="comparison-col negative fade-in">
           <div class="comparison-header">
@@ -1757,7 +1877,7 @@
 <footer>
   <div class="container footer-inner">
     <div class="footer-logo">
-      <img src="assets/white.png" alt="Vendiamolatuaauto.com">
+      <img src="assets/logo_header.png" alt="Vendiamolatuaauto.com">
       <p>Il servizio gratuito che ti mette in contatto con rivenditori selezionati per vendere la tua auto in modo semplice e sicuro.</p>
     </div>
     <div class="footer-col">
@@ -1800,6 +1920,26 @@
     opt.textContent = y;
     annoSelect.appendChild(opt);
   }
+
+  /* ---------- Mobile: "Leggi di più" e confronto a schede ---------- */
+  document.querySelectorAll('.more-btn').forEach(function (btn) {
+    var target = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', function () {
+      var open = target.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Mostra meno' : 'Leggi di più';
+    });
+  });
+
+  var compareGrid = document.querySelector('.comparison-grid');
+  var compareTabs = document.querySelectorAll('[data-compare]');
+  compareGrid.setAttribute('data-show', 'positive');
+  compareTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      compareGrid.setAttribute('data-show', tab.getAttribute('data-compare'));
+      compareTabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+    });
+  });
 
   /* ---------- Fade-in on scroll ---------- */
   var fadeEls = document.querySelectorAll('.fade-in');

@@ -33,6 +33,43 @@ const tronca = (v, max) => {
 /** La sessione è generata dal client: accettiamo solo una forma innocua. */
 const SESSION_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
+/**
+ * Chi non è una persona non conta come visita.
+ *
+ * Il motivo è pratico: un controllo automatico che apre la pagina ogni sette
+ * minuti e non compila mai nulla fa sembrare che il sito non converta. Con una
+ * manciata di richieste al giorno il rumore è più alto del segnale, e si
+ * finirebbe per cambiare la pagina inseguendo un dato falso.
+ *
+ * Il filtro guarda il nome che il programma dichiara. Chi vuole fingersi una
+ * persona ci riesce, ma i crawler e i servizi di monitoraggio si dichiarano
+ * onestamente, e sono esattamente quelli che sporcano il conteggio.
+ */
+const AUTOMI = new RegExp([
+  // Motori di ricerca e crawler generici.
+  'bot', 'crawler', 'spider', 'crawl', 'slurp', 'fetcher', 'scraper',
+  // Strumenti da riga di comando e librerie.
+  'curl', 'wget', 'python-requests', 'axios', 'okhttp', 'java/', 'go-http',
+  // Browser pilotati da un programma.
+  'headless', 'phantom', 'puppeteer', 'playwright', 'selenium',
+  // Controlli automatici e misuratori di prestazioni.
+  'monitor', 'uptime', 'pingdom', 'lighthouse', 'gtmetrix', 'preview',
+  // Chi genera l'anteprima di un link condiviso. Ne vedremo parecchi: ogni
+  // inserzione su Facebook e Instagram passa di qui prima delle persone.
+  // Nota: il browser dentro l'app di Facebook si presenta come FBAN/FBIOS e
+  // non contiene "externalhit", quindi continua a passare come persona.
+  'externalhit', 'whatsapp', 'telegram', 'slackbot', 'discordbot',
+  'twitterbot', 'linkedinbot', 'pinterest', 'redditbot', 'embedly',
+  'skypeuripreview', 'vkshare', 'applebot', 'yandex', 'ahrefs', 'semrush',
+].map((s) => s.replace(/[/]/g, '\\$&')).join('|'), 'i');
+
+const sembraUnaPersona = (req) => {
+  const ua = req.headers['user-agent'];
+  // Un browser si presenta sempre. L'assenza è di per sé un indizio.
+  if (!ua || ua.length < 20) return false;
+  return !AUTOMI.test(ua);
+};
+
 export default async function handler(req, res) {
   if (!requireMethod(req, res, 'POST')) return;
 
@@ -45,6 +82,12 @@ export default async function handler(req, res) {
     // Un payload che non ci piace non è un errore da mostrare a nessuno:
     // rispondiamo ok e non scriviamo. Il visitatore non deve accorgersene.
     if (!sessionId || !SESSION_RE.test(sessionId) || !step || !PASSI.has(step)) {
+      return sendJson(res, 204, {});
+    }
+
+    // Stessa risposta di sempre, così chi guarda da fuori non impara nulla
+    // sul filtro e non ha modo di aggirarlo per tentativi.
+    if (!sembraUnaPersona(req)) {
       return sendJson(res, 204, {});
     }
 

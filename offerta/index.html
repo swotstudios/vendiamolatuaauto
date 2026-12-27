@@ -49,11 +49,20 @@
   }
 
   /* ---------- Header ---------- */
+  /* Stessa identità della landing: fondo navy, filo oro, logo leggibile. */
   .site-header {
-    border-bottom: 1px solid var(--color-border);
-    padding: 16px 0;
+    background: var(--color-primary);
+    border-bottom: 3px solid var(--color-accent);
+    padding: 10px 0;
   }
-  .site-header img { height: 34px; display: block; }
+  .site-header img {
+    height: 52px;
+    width: auto;
+    display: block;
+  }
+  @media (min-width: 900px) {
+    .site-header img { height: 64px; }
+  }
 
   /* ---------- Blocco offerta ---------- */
   .offer {
@@ -162,6 +171,60 @@
     margin: 0 0 4px;
   }
   .reason p { margin: 0; color: var(--color-muted); font-size: 14.5px; }
+
+  /* ---------- Perché un partner ---------- */
+  .trust { background: var(--color-primary-soft); }
+  .trust-grid { display: grid; gap: 14px; }
+  @media (min-width: 720px) {
+    .trust-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+  .trust-item {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 14px;
+    align-items: start;
+    background: #FFFFFF;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+  }
+  .trust-item .ico {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .trust-item .ico svg { width: 19px; height: 19px; }
+  .trust-item h3 { font-size: 15.5px; font-weight: 600; margin: 3px 0 2px; }
+  .trust-item p { margin: 0; color: var(--color-muted); font-size: 14.5px; }
+  .trust-closing {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--color-primary);
+  }
+
+  /* ---------- Garanzie sotto il pulsante ---------- */
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .badges li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    color: #C4D2E4;
+  }
+  .section .badges li { color: var(--color-muted); }
+  .badges svg { width: 15px; height: 15px; flex: none; color: var(--color-accent); }
+  .section .badges svg { color: var(--color-green); }
 
   /* ---------- Dati considerati ---------- */
   .facts {
@@ -307,7 +370,7 @@
 
   <header class="site-header">
     <div class="container">
-      <img src="/assets/logo_main.png" alt="Vendiamolatuaauto.com">
+      <img src="/assets/logo_header.png" alt="Vendiamolatuaauto.com">
     </div>
   </header>
 
@@ -324,20 +387,113 @@
 
       <div class="btn-wrap" id="ctaWrap">
         <p class="cta-intro">
-          Clicca il pulsante qui sotto per essere contattato da un partner della tua
-          zona, che fisserà un appuntamento per la visione ed eventuale acquisto
-          della tua auto. Senza alcun obbligo o impegno.
+          Il passo successivo è l'appuntamento: un partner della tua zona ti chiama,
+          vede l'auto quando è comodo a te e, se l'offerta ti convince, la acquista
+          sul posto occupandosi di pagamento e pratiche.
         </p>
         <button class="btn btn-accent" type="button" id="ctaButton">
-          Sì, voglio essere contattato
+          Sì, voglio fissare un appuntamento
         </button>
-        <p class="btn-sub">Decidi tu dopo aver parlato con il partner.</p>
+        <ul class="badges">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Gratuito</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Nessun impegno</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Decidi tu dopo averla vista</li>
+        </ul>
       </div>
 
       <div class="result" id="resultBox" hidden>
         <h3 id="resultTitle"></h3>
         <p id="resultText"></p>
       </div>
+    </div>
+  </section>
+
+  <section class="section trust">
+    <div class="container">
+      <h2>Perché passare da un partner e non da un privato</h2>
+      <p class="lead-in">Vendere da soli significa annunci, sconosciuti e rischi. Qui no.</p>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Una persona reale, non un annuncio</h3>
+            <p>Un rivenditore professionale della tua zona, con partita IVA e un nome
+               e cognome. Niente sconosciuti che ti scrivono a mezzanotte.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 3v6c0 4.4-3.2 7.9-8 9-4.8-1.1-8-4.6-8-9V6l8-3z"/><path d="M9 12.5l2 2 4-4"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Nessun rischio di truffa</h3>
+            <p>Niente assegni che tornano indietro, acquirenti che spariscono o
+               documenti falsi. La trattativa avviene con un professionista verificato.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Pagamento tracciato, non contanti</h3>
+            <p>Si paga con bonifico tracciato al momento del ritiro. Nessuna rata,
+               nessuna promessa, nessun contante contato sul cofano.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5z"/><path d="M9 14h6"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Delle pratiche si occupa lui</h3>
+            <p>Passaggio di proprietà e documenti sono a carico del partner. Tu non
+               devi cercare un'agenzia né anticipare spese.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Zero tempo perso</h3>
+            <p>Niente foto da scattare, annunci da rinnovare, telefonate a vuoto o
+               appuntamenti saltati. Un contatto, un appuntamento.</p>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/>
+            </svg>
+          </span>
+          <div>
+            <h3>Gratis e senza impegno</h3>
+            <p>Il servizio non ti costa nulla e non ti vincola a niente. Se l'offerta
+               dal vivo non ti convince, puoi dire di no.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="trust-closing">Un professionista, un appuntamento, una decisione. La tua.</p>
     </div>
   </section>
 
@@ -455,10 +611,18 @@
       </div>
 
       <div class="btn-wrap" id="ctaWrapBottom">
+        <p class="cta-intro">
+          Se la valutazione ti convince, il passo successivo è vedere l'auto.
+          Ci pensa un partner della tua zona.
+        </p>
         <button class="btn btn-accent" type="button" id="ctaButtonBottom">
-          Sì, voglio essere contattato
+          Sì, voglio fissare un appuntamento
         </button>
-        <p class="btn-sub">Ti mettiamo in contatto con un partner della tua zona.</p>
+        <ul class="badges">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Gratuito</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Nessun impegno</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg> Pagamento tracciato</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -550,7 +714,7 @@
 
     document.getElementById('offerValue').textContent = euro.format(dati.offerta.importo);
     document.getElementById('offerNote').textContent =
-      'Valutazione indicativa, da confermare dopo la visione del veicolo.';
+      'Da confermare dopo la visione del veicolo.';
 
     // Dati del questionario che spiegano la cifra.
     if (dati.dettagli && dati.dettagli.length) {

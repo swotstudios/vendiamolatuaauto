@@ -137,6 +137,12 @@ export default async function handler(req, res) {
     // banner. Senza quel sì non parte nulla: il fatto che l'invio avvenga dal
     // server non lo rende esente dal consenso.
     const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+    // Chi ha acconsentito e non viene inviato è una conversione persa: Meta
+    // non la vedrà mai e nessuno se ne accorgerebbe. Meglio lasciarne traccia.
+    if (meta.consenso === true && !capiConfigured()) {
+      console.error('[api/lead] consenso dato ma la Conversions API non è'
+        + ' configurata: manca META_CAPI_TOKEN. Conversione non inviata.');
+    }
     if (meta.consenso === true && capiConfigured()) {
       inviaConversione({
         lead: row,

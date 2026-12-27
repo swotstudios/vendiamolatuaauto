@@ -2104,6 +2104,13 @@ window.addEventListener('hashchange', () => { consumeRecoveryHash(); });
 
 /* ============================================================== ANALYTICS == */
 
+/**
+ * Il progetto Clarity del sito. Serve solo a comporre il collegamento alla
+ * sua dashboard: le heatmap e le registrazioni restano da loro, perché
+ * Clarity non le lascia esportare.
+ */
+window.__CLARITY_ID__ = 'zzsspsqsdw';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const el = (nome, attrs = {}, testo) => {
   const n = document.createElementNS(SVG_NS, nome);

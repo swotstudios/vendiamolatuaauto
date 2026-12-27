@@ -99,17 +99,15 @@
   @media (min-width: 768px) {
     .logo img { height: 72px; }
   }
-  .site-header .btn-primary {
-    background: #FFF644;
-    color: var(--color-primary);
-  }
-  .site-header .btn-primary:hover { background: #F2E52E; color: var(--color-primary-dark); }
   .header-cta {
     display: none;
   }
   @media (min-width: 640px) {
     .header-cta { display: inline-flex; }
   }
+
+  .site-header .header-cta { transition: opacity 0.2s ease, visibility 0.2s ease; }
+  .site-header .header-cta.is-hidden { opacity: 0; visibility: hidden; }
 
   /* ---------- Buttons ---------- */
   .btn {
@@ -133,14 +131,15 @@
     .btn { font-size: 18px; }
   }
   .btn-primary {
-    background: var(--color-primary);
-    color: var(--color-accent);
+    background: #FFF644;
+    color: var(--color-primary);
     box-shadow: var(--shadow-card);
   }
   .btn-primary:hover {
     transform: translateY(-3px) scale(1.02);
     box-shadow: var(--shadow-card-hover);
-    background: var(--color-primary-dark);
+    background: #F2E52E;
+    color: var(--color-primary-dark);
   }
   .btn-primary:active { transform: translateY(0); }
   .btn-outline {
@@ -163,7 +162,8 @@
   .hero {
     padding: 150px 0 90px;
     position: relative;
-    overflow: hidden;
+    /* clip solo in orizzontale: la tendina dei modelli può uscire in basso */
+    overflow-x: clip;
     background: linear-gradient(135deg, var(--color-primary-soft) 0%, #DCE6F6 45%, #FFFFFF 85%);
   }
   .hero::before {
@@ -180,7 +180,7 @@
   .hero::after {
     content: "";
     position: absolute;
-    bottom: -120px;
+    bottom: 0;
     left: -120px;
     width: 360px;
     height: 360px;
@@ -195,20 +195,45 @@
   .hero-inner {
     position: relative;
     z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "text" "quick" "extra";
+    gap: 24px;
+  }
+  .hero-content { grid-area: text; max-width: 600px; }
+  .hero-quick {
+    grid-area: quick;
+    width: 100%;
+    max-width: 460px;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 10px;
+    padding: 16px;
+    background: var(--color-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 50px rgba(15,45,82,0.25);
+    color: #fff;
+    scroll-margin-top: 90px;
   }
+  .hero-quick .btn { width: 100%; min-height: 54px; margin-top: 2px; }
+  .hero-extra { grid-area: extra; }
   @media (min-width: 960px) {
     .hero-inner {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 60px;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      grid-template-areas: "text quick" "extra quick";
+      column-gap: 60px;
     }
+    .hero-content { align-self: end; }
+    .hero-extra { align-self: start; }
+    .hero-quick { align-self: center; padding: 26px; gap: 14px; }
   }
-  .hero-content {
-    max-width: 600px;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .hero h1 {
     font-family: var(--font-main);
@@ -222,17 +247,6 @@
     color: var(--color-primary);
     position: relative;
   }
-  .hero h1 span::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 3px;
-    height: 9px;
-    background: var(--color-accent);
-    opacity: 0.3;
-    z-index: -1;
-  }
   @media (min-width: 768px) {
     .hero h1 { font-size: 46px; }
   }
@@ -240,16 +254,11 @@
     font-weight: 400;
     font-size: 17px;
     color: #4b5567;
-    margin-bottom: 16px;
-    line-height: 1.65;
+    line-height: 1.6;
   }
+  .hero-lead strong { font-weight: 600; color: var(--color-primary); }
   @media (min-width: 768px) {
     .hero-lead { font-size: 18px; }
-  }
-  .hero-lead-strong {
-    font-weight: 600;
-    color: var(--color-primary);
-    margin-bottom: 26px;
   }
   .hero-bullets {
     list-style: none;
@@ -258,6 +267,7 @@
     gap: 12px;
     margin-bottom: 32px;
   }
+  .hero-extra .hero-bullets { gap: 8px; margin-bottom: 14px; }
   .hero-bullets li {
     display: flex;
     align-items: center;
@@ -268,47 +278,65 @@
   }
   .hero-bullets svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--color-primary); }
 
-  /* ---------- Hero video ---------- */
-  .hero-visual {
-    width: 100%;
-    max-width: 300px;
-    margin: 0 auto;
-  }
-  @media (min-width: 960px) {
-    .hero-visual { margin: 0; flex-shrink: 0; }
-  }
-  .hero-video-title {
-    font-size: 19px;
+  /* ---------- Video "come funziona" ---------- */
+  .video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-main);
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.3;
-    text-align: center;
     color: var(--color-primary);
-    margin-bottom: 16px;
+    cursor: pointer;
   }
-  .hero-video-title::after {
-    content: "";
-    display: block;
-    width: 44px;
-    height: 3px;
-    border-radius: 3px;
-    background: var(--color-accent);
-    margin: 10px auto 0;
+  .video-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #FFF644;
+    font-size: 11px;
   }
-  .hero-video-card {
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 10px;
-    box-shadow: 0 24px 60px rgba(15,45,82,0.28), 0 4px 14px rgba(15,45,82,0.12);
+  .video-link span:last-child { text-decoration: underline; }
+  .video-dialog {
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+    width: min(90vw, calc(80vh * 9 / 16));
   }
-  .hero-video {
+  .video-dialog::backdrop { background: rgba(10,31,59,0.85); }
+  .video-dialog video {
     display: block;
     width: 100%;
     aspect-ratio: 9 / 16;
     object-fit: cover;
-    border-radius: calc(var(--radius-lg) - 8px);
+    border-radius: var(--radius-md);
     background: var(--color-primary);
   }
+  .video-close {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .how-video { text-align: center; margin-top: 28px; }
+  .how-video .btn { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.5); }
 
   /* ---------- Trust bar ---------- */
   .trust-bar {
@@ -483,9 +511,6 @@
     .form-card { padding: 44px 50px; }
   }
 
-  .form-card .btn-primary { background: #FFF644; color: var(--color-primary); }
-  .form-card .btn-primary:hover { background: #F2E52E; color: var(--color-primary-dark); }
-
   @keyframes stepIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -506,6 +531,8 @@
     border-radius: 50px;
     transition: width 0.4s ease;
   }
+
+  #carForm { scroll-margin-top: 90px; }
 
   .form-grid {
     display: grid;
@@ -534,6 +561,7 @@
   .field input,
   .field select,
   .field textarea {
+    min-height: 50px;
     width: 100%;
     max-width: 100%;
     font-family: var(--font-main);
@@ -836,7 +864,7 @@
     min-width: 0;
     max-width: 100px;
     font-family: var(--font-main);
-    font-size: 15px;
+    font-size: 16px; /* sotto i 16px iPhone ingrandisce la pagina */
     padding: 13px 8px;
     border-radius: var(--radius-sm);
     border: none;
@@ -1217,14 +1245,10 @@
     /* Tutti i pulsanti della pagina: stessa larghezza e altezza */
     main .btn { width: 100%; min-height: 54px; padding: 14px 16px; font-size: 16px; white-space: normal; }
 
-    .hero { padding: 106px 0 44px; }
-    .hero-inner { gap: 36px; }
-    .hero-content { display: flex; flex-direction: column; }
-    .hero h1 { font-size: 32px; margin-bottom: 14px; }
-    .hero-lead { font-size: 16px; margin-bottom: 20px; }
-    .hero-lead-strong { display: none; }
-    .hero-content .btn { order: 1; }
-    .hero-content .hero-bullets { order: 2; gap: 8px; margin: 18px 0 0; }
+    .hero { padding: 94px 0 40px; }
+    .hero-inner { gap: 18px; }
+    .hero h1 { font-size: 28px; margin-bottom: 10px; }
+    .hero-lead { font-size: 15.5px; line-height: 1.55; }
     .hero-bullets li { font-size: 14.5px; }
 
     .trust-bar { display: none; }
@@ -1319,7 +1343,7 @@
     <a href="#" class="logo" aria-label="Vendiamolatuaauto.com">
       <img src="assets/logo_header.png" alt="Vendiamolatuaauto.com">
     </a>
-    <a href="#form" class="btn btn-primary btn-small header-cta">Vendi la tua auto</a>
+    <a href="#form" class="btn btn-primary btn-small header-cta is-hidden">Scopri quanto vale</a>
   </div>
 </header>
 
@@ -1329,9 +1353,28 @@
   <section class="hero">
     <div class="container hero-inner">
       <div class="hero-content">
-        <h1>Vuoi vendere la tua auto? <span>Ti aiutiamo noi</span>.</h1>
-        <p class="hero-lead"><span class="desk">Basta perdite di tempo, trattative infinite e il rischio di imbattersi in persone poco serie. </span>Compila il form in 2 minuti e ricevi entro 24 ore una prima stima indicativa della tua auto.<span class="desk"> Se la valutazione è in linea con le tue aspettative, ti mettiamo in contatto con un partner selezionato vicino a te, che potrà acquistarla direttamente oppure aiutarti a venderla.</span></p>
-        <p class="hero-lead hero-lead-strong">Gratuitamente, senza vincoli e senza stress.</p>
+        <h1>Vendi la tua auto <span>senza perdere tempo e senza rischi</span>.</h1>
+        <p class="hero-lead">Ricevi entro 24 ore una stima indicativa. Se ti convince, ti mettiamo in contatto con un <strong>rivenditore selezionato della tua zona</strong>.</p>
+      </div>
+      <div class="hero-quick" id="heroQuick">
+        <div class="field">
+          <label class="sr-only" for="heroMarca">Marca</label>
+          <select id="heroMarca"><option value="">Seleziona marca</option></select>
+        </div>
+        <div class="field" data-field="modello">
+          <label class="sr-only" for="heroModello">Modello</label>
+          <div class="combo">
+            <input type="text" id="heroModello" placeholder="Prima scegli la marca" disabled
+                   autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="heroModelloList">
+            <ul class="combo-list" id="heroModelloList" role="listbox" aria-label="Modelli" hidden></ul>
+          </div>
+          <span class="field-error" id="heroModelloError">Scegli il modello dall'elenco</span>
+          <button type="button" class="combo-back" id="heroModelloBack" hidden>← Torna all'elenco modelli</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="heroGo">Scopri quanto vale</button>
+      </div>
+      <div class="hero-extra">
         <ul class="hero-bullets">
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
@@ -1346,13 +1389,9 @@
             Prima stima entro 24 ore
           </li>
         </ul>
-        <a href="#form" class="btn btn-primary">Vendi la tua auto</a>
-      </div>
-      <div class="hero-visual">
-        <p class="hero-video-title">Come funziona in pochi secondi</p>
-        <div class="hero-video-card fade-in">
-          <video class="hero-video" src="assets/rombo.mp4" poster="assets/rombo-poster.jpg" controls controlsList="nodownload noplaybackrate" autoplay muted loop playsinline preload="metadata" aria-label="Video: come funziona il servizio in pochi secondi"></video>
-        </div>
+        <button type="button" class="video-link" data-video-open>
+          <span class="video-link-icon" aria-hidden="true">▶</span><span>Guarda come funziona</span>
+        </button>
       </div>
     </div>
   </section>
@@ -1452,6 +1491,9 @@
             <p>Il rivenditore potrà visionare l'auto, proporti l'acquisto diretto oppure indicarti una soluzione alternativa per venderla. Non sei obbligato ad accettare.</p>
           </div>
         </div>
+      </div>
+      <div class="how-video">
+        <button type="button" class="btn" data-video-open>▶ Guarda il video</button>
       </div>
     </div>
   </section>
@@ -1733,7 +1775,7 @@
         </ul>
         <p class="desk"><strong>Un contatto mirato, vicino a te, senza telefonate inutili e senza trattative con sconosciuti.</strong></p>
         <button type="button" class="more-btn" aria-expanded="false" aria-controls="more-partner">Leggi di più</button>
-        <a href="#form" class="btn btn-primary">Richiedi la tua valutazione</a>
+        <a href="#form" class="btn btn-primary">Scopri quanto vale</a>
       </div>
     </div>
   </section>
@@ -1803,7 +1845,7 @@
         </div>
       </div>
       <div class="comparison-cta fade-in">
-        <a href="#form" class="btn btn-primary">Vendi la tua auto</a>
+        <a href="#form" class="btn btn-primary">Scopri quanto vale</a>
       </div>
     </div>
   </section>
@@ -1899,6 +1941,11 @@
     <span>P.IVA 05202650262</span>
   </div>
 </footer>
+
+<dialog class="video-dialog" id="videoDialog" aria-label="Come funziona in pochi secondi">
+  <button type="button" class="video-close" aria-label="Chiudi il video">✕</button>
+  <video src="assets/rombo.mp4" poster="assets/rombo-poster.jpg" controls controlsList="nodownload noplaybackrate" playsinline preload="none"></video>
+</dialog>
 
 <div class="toast" id="toast"></div>
 
@@ -2204,8 +2251,8 @@
       isValid = /^\d+$/.test(input.value.trim());
     }
 
-    if (isValid && input.name === 'modello' && !isFreeModel()) {
-      isValid = !!findModel(input.value);
+    if (isValid && input.name === 'modello' && !formCar.isFree()) {
+      isValid = !!formCar.find(input.value);
     }
 
     fieldEl.classList.toggle('invalid', !isValid);
@@ -2293,16 +2340,8 @@
     });
   });
 
-  /* ---------- Modello: tendina filtrabile in base alla marca ---------- */
+  /* ---------- Marca e modello: tendina filtrabile ---------- */
   var CAR_MODELS = window.CAR_MODELS || {};
-  var marcaSelect = form.querySelector('select[name="marca"]');
-  var modelInput = document.getElementById('modello');
-  var modelList = document.getElementById('modelloList');
-  var modelBack = document.getElementById('modelloBack');
-  var modelError = document.getElementById('modelloError');
-  var modelField = modelInput.closest('[data-field]');
-  var manualModel = false; // l'utente ha scelto "non è in elenco"
-  var activeOption = -1;
 
   // Confronto tollerante: ignora maiuscole, accenti, spazi e trattini
   // ("cmax" trova "C-Max", "megane" trova "Mégane").
@@ -2310,160 +2349,205 @@
     return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9#+]/g, '');
   }
 
-  function modelsForBrand() {
-    return CAR_MODELS[marcaSelect.value] || [];
-  }
+  // Una coppia marca + modello. Sulla pagina ce ne sono due (hero e form), con
+  // lo stesso comportamento; onChange serve a tenere allineata l'altra.
+  function createModelCombo(cfg) {
+    var marca = cfg.marca;
+    var input = cfg.input;
+    var list = cfg.list;
+    var back = cfg.back;
+    var field = input.closest('.field');
+    var activeOption = -1;
+    var combo = { marca: marca, input: input, field: field, manual: false }; // manual: "non è in elenco"
 
-  // Testo libero per la marca "Altro", per chi non trova il modello, o se
-  // l'elenco non è stato caricato: il form non deve mai bloccarsi.
-  function isFreeModel() {
-    return manualModel || (!!marcaSelect.value && !modelsForBrand().length);
-  }
+    function models() { return CAR_MODELS[marca.value] || []; }
 
-  function findModel(value) {
-    var wanted = normalizeModel(value);
-    if (!wanted) return null;
-    return modelsForBrand().filter(function (m) { return normalizeModel(m) === wanted; })[0] || null;
-  }
+    // Testo libero per la marca "Altro", per chi non trova il modello, o se
+    // l'elenco non è stato caricato: il form non deve mai bloccarsi.
+    combo.isFree = function () { return combo.manual || (!!marca.value && !models().length); };
 
-  function syncModelField() {
-    var free = isFreeModel();
-    modelInput.disabled = !marcaSelect.value;
-    modelInput.placeholder = !marcaSelect.value ? 'Prima scegli la marca'
-      : marcaSelect.value === 'Altro' ? 'Scrivi marca e modello'
-      : free ? 'Scrivi il modello' : 'Cerca o scegli il modello';
-    modelInput.closest('.combo').classList.toggle('is-list', !!marcaSelect.value && !free);
-    modelError.textContent = free ? "Inserisci il modello dell'auto" : "Scegli il modello dall'elenco";
-    modelBack.hidden = !(manualModel && modelsForBrand().length);
-  }
+    combo.find = function (value) {
+      var wanted = normalizeModel(value);
+      if (!wanted) return null;
+      return models().filter(function (m) { return normalizeModel(m) === wanted; })[0] || null;
+    };
 
-  function closeModelList() {
-    modelList.hidden = true;
-    activeOption = -1;
-    modelInput.setAttribute('aria-expanded', 'false');
-    modelInput.removeAttribute('aria-activedescendant');
-  }
+    combo.sync = function () {
+      var free = combo.isFree();
+      input.disabled = !marca.value;
+      input.placeholder = !marca.value ? 'Prima scegli la marca'
+        : marca.value === 'Altro' ? 'Scrivi marca e modello'
+        : free ? 'Scrivi il modello' : 'Cerca o scegli il modello';
+      input.closest('.combo').classList.toggle('is-list', !!marca.value && !free);
+      cfg.error.textContent = free ? "Inserisci il modello dell'auto" : "Scegli il modello dall'elenco";
+      back.hidden = !(combo.manual && models().length);
+    };
 
-  function setActiveOption(index) {
-    var options = modelList.querySelectorAll('[role="option"]');
-    if (!options.length) return;
-    activeOption = (index + options.length) % options.length;
-    Array.prototype.forEach.call(options, function (li, i) { li.classList.toggle('active', i === activeOption); });
-    modelInput.setAttribute('aria-activedescendant', options[activeOption].id);
-    options[activeOption].scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  }
+    // Dopo il ripristino dei dati salvati: un modello non presente in elenco
+    // vuol dire che era stato scritto a mano.
+    combo.restore = function () {
+      var value = input.value;
+      var match = combo.find(value);
+      if (match) input.value = match;
+      combo.manual = !!value && !match && models().length > 0;
+      combo.sync();
+    };
 
-  function addOption(text, className, onPick) {
-    var li = document.createElement('li');
-    li.id = 'modello-opt-' + modelList.children.length;
-    li.textContent = text;
-    if (className) li.className = className;
-    if (onPick) {
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', text === modelInput.value ? 'true' : 'false');
-      li.addEventListener('click', onPick);
+    function closeList() {
+      list.hidden = true;
+      activeOption = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
     }
-    modelList.appendChild(li);
-  }
 
-  function openModelList(filterText) {
-    if (modelInput.disabled || isFreeModel()) return closeModelList();
-    var query = normalizeModel(filterText || '');
-    var matches = modelsForBrand().filter(function (m) { return normalizeModel(m).indexOf(query) !== -1; });
-    // Prima i modelli che iniziano con quanto digitato
-    matches.sort(function (a, b) {
-      return (normalizeModel(a).indexOf(query) === 0 ? 0 : 1) - (normalizeModel(b).indexOf(query) === 0 ? 0 : 1);
+    function setActiveOption(index) {
+      var options = list.querySelectorAll('[role="option"]');
+      if (!options.length) return;
+      activeOption = (index + options.length) % options.length;
+      Array.prototype.forEach.call(options, function (li, i) { li.classList.toggle('active', i === activeOption); });
+      input.setAttribute('aria-activedescendant', options[activeOption].id);
+      options[activeOption].scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+
+    function addOption(text, className, onPick) {
+      var li = document.createElement('li');
+      li.id = list.id + '-opt-' + list.children.length;
+      li.textContent = text;
+      if (className) li.className = className;
+      if (onPick) {
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', text === input.value ? 'true' : 'false');
+        li.addEventListener('click', onPick);
+      }
+      list.appendChild(li);
+    }
+
+    function openList(filterText) {
+      if (input.disabled || combo.isFree()) return closeList();
+      var query = normalizeModel(filterText || '');
+      var matches = models().filter(function (m) { return normalizeModel(m).indexOf(query) !== -1; });
+      // Prima i modelli che iniziano con quanto digitato
+      matches.sort(function (a, b) {
+        return (normalizeModel(a).indexOf(query) === 0 ? 0 : 1) - (normalizeModel(b).indexOf(query) === 0 ? 0 : 1);
+      });
+
+      list.innerHTML = '';
+      matches.forEach(function (m) { addOption(m, '', function () { choose(m); }); });
+      if (!matches.length) addOption('Nessun modello trovato', 'combo-empty');
+      addOption('Il mio modello non è in elenco', 'combo-other', chooseManual);
+
+      list.hidden = false;
+      list.scrollTop = 0;
+      activeOption = -1;
+      input.removeAttribute('aria-activedescendant');
+      input.setAttribute('aria-expanded', 'true');
+      if (query && matches.length) setActiveOption(0);
+    }
+
+    function choose(name) {
+      input.value = name;
+      closeList();
+      field.classList.remove('invalid');
+      cfg.onChange();
+    }
+
+    function chooseManual() {
+      combo.manual = true;
+      combo.sync();
+      closeList();
+      field.classList.remove('invalid');
+      cfg.onChange();
+      input.focus();
+    }
+
+    marca.addEventListener('change', function () {
+      combo.manual = false;
+      input.value = '';
+      field.classList.remove('invalid');
+      closeList();
+      combo.sync();
+      cfg.onChange();
     });
 
-    modelList.innerHTML = '';
-    matches.forEach(function (m) { addOption(m, '', function () { chooseModel(m); }); });
-    if (!matches.length) addOption('Nessun modello trovato', 'combo-empty');
-    addOption('Il mio modello non è in elenco', 'combo-other', chooseManualModel);
+    input.addEventListener('focus', function () {
+      openList('');
+      // Su mobile porta il campo in alto, così la tastiera non copre l'elenco
+      if (!combo.isFree() && window.innerWidth < 640) field.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    input.addEventListener('click', function () {
+      if (list.hidden) openList('');
+    });
+    input.addEventListener('input', function () {
+      openList(input.value);
+      if (combo.isFree()) cfg.onChange();
+    });
+    input.addEventListener('blur', function () {
+      closeList();
+      if (combo.isFree() || !input.value.trim()) return;
+      var match = combo.find(input.value);
+      if (match) choose(match);
+      else field.classList.add('invalid');
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) openList('');
+        setActiveOption(activeOption + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); // Invio sceglie il modello, non invia il form
+        var active = list.querySelector('li.active');
+        if (!list.hidden && active) active.click();
+        else input.blur();
+      } else if (e.key === 'Escape') {
+        closeList();
+      }
+    });
+    // Toccare l'elenco non deve togliere il focus al campo prima del click
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    back.addEventListener('click', function () {
+      combo.manual = false;
+      input.value = '';
+      combo.sync();
+      cfg.onChange();
+      input.focus();
+    });
 
-    modelList.hidden = false;
-    modelList.scrollTop = 0;
-    activeOption = -1;
-    modelInput.removeAttribute('aria-activedescendant');
-    modelInput.setAttribute('aria-expanded', 'true');
-    if (query && matches.length) setActiveOption(0);
+    return combo;
   }
 
-  function chooseModel(name) {
-    modelInput.value = name;
-    closeModelList();
-    modelField.classList.remove('invalid');
-    saveState();
+  function copyCombo(from, to) {
+    to.marca.value = from.marca.value;
+    to.input.value = from.input.value;
+    to.manual = from.manual;
+    to.marca.closest('.field').classList.remove('invalid');
+    to.field.classList.remove('invalid');
+    to.sync();
   }
 
-  function chooseManualModel() {
-    manualModel = true;
-    syncModelField();
-    closeModelList();
-    modelField.classList.remove('invalid');
-    saveState();
-    modelInput.focus();
-  }
+  var marcaSelect = form.querySelector('select[name="marca"]');
+  var heroMarca = document.getElementById('heroMarca');
+  var heroChanged = false;
+  heroMarca.innerHTML = marcaSelect.innerHTML;
 
-  marcaSelect.addEventListener('change', function () {
-    manualModel = false;
-    modelInput.value = '';
-    modelField.classList.remove('invalid');
-    closeModelList();
-    syncModelField();
-    saveState();
+  var formCar = createModelCombo({
+    marca: marcaSelect,
+    input: document.getElementById('modello'),
+    list: document.getElementById('modelloList'),
+    back: document.getElementById('modelloBack'),
+    error: document.getElementById('modelloError'),
+    onChange: function () { saveState(); copyCombo(formCar, heroCar); }
   });
-
-  modelInput.addEventListener('focus', function () {
-    openModelList('');
-    // Su mobile porta il campo in alto, così la tastiera non copre l'elenco
-    if (!isFreeModel() && window.innerWidth < 640) modelField.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
-  modelInput.addEventListener('click', function () {
-    if (modelList.hidden) openModelList('');
-  });
-  modelInput.addEventListener('input', function () { openModelList(modelInput.value); });
-  modelInput.addEventListener('blur', function () {
-    closeModelList();
-    if (isFreeModel() || !modelInput.value.trim()) return;
-    var match = findModel(modelInput.value);
-    if (match) chooseModel(match);
-    else modelField.classList.add('invalid');
-  });
-  modelInput.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (modelList.hidden) openModelList('');
-      setActiveOption(activeOption + (e.key === 'ArrowDown' ? 1 : -1));
-    } else if (e.key === 'Enter') {
-      e.preventDefault(); // Invio sceglie il modello, non invia il form
-      var active = modelList.querySelector('li.active');
-      if (!modelList.hidden && active) active.click();
-      else modelInput.blur();
-    } else if (e.key === 'Escape') {
-      closeModelList();
-    }
-  });
-  // Toccare l'elenco non deve togliere il focus al campo prima del click
-  modelList.addEventListener('mousedown', function (e) { e.preventDefault(); });
-  modelBack.addEventListener('click', function () {
-    manualModel = false;
-    modelInput.value = '';
-    syncModelField();
-    saveState();
-    modelInput.focus();
+  var heroCar = createModelCombo({
+    marca: heroMarca,
+    input: document.getElementById('heroModello'),
+    list: document.getElementById('heroModelloList'),
+    back: document.getElementById('heroModelloBack'),
+    error: document.getElementById('heroModelloError'),
+    onChange: function () { heroChanged = true; copyCombo(heroCar, formCar); saveState(); }
   });
 
-  // Dopo il ripristino dei dati salvati: un modello non presente in elenco
-  // vuol dire che era stato scritto a mano.
-  function restoreModelField() {
-    var value = modelInput.value;
-    var match = findModel(value);
-    if (match) modelInput.value = match;
-    manualModel = !!value && !match && modelsForBrand().length > 0;
-    syncModelField();
-  }
-
-  syncModelField();
+  formCar.sync();
+  heroCar.sync();
 
   /* ---------- Persistenza in localStorage ---------- */
   function saveState() {
@@ -2495,7 +2579,7 @@
       });
     }
 
-    restoreModelField();
+    formCar.restore();
 
     var stepData = snapshot.step2 || {};
     state.step2 = stepData;
@@ -2539,6 +2623,44 @@
 
   openStep(1, { scroll: false });
   restoreState();
+  copyCombo(formCar, heroCar);
+
+  /* ---------- Hero: dalla scelta dell'auto al form ---------- */
+  document.getElementById('heroGo').addEventListener('click', function () {
+    // Auto cambiata dalla hero: si riparte dal primo step (anno e km)
+    if (heroChanged) openStep(1, { scroll: false });
+    heroChanged = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (formCar.marca.value && formCar.input.value) annoSelect.focus({ preventScroll: true });
+  });
+
+  /* ---------- Pulsante in header: solo quando hero e form non si vedono ---------- */
+  var headerCta = document.querySelector('.header-cta');
+  var onScreen = new Set();
+  var ctaObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    });
+    headerCta.classList.toggle('is-hidden', onScreen.size > 0);
+  }, { rootMargin: '-75px 0px 0px 0px' });
+  ctaObserver.observe(document.getElementById('heroQuick'));
+  ctaObserver.observe(form);
+
+  /* ---------- Video: si apre al tocco, con audio ---------- */
+  var videoDialog = document.getElementById('videoDialog');
+  var video = videoDialog.querySelector('video');
+  document.querySelectorAll('[data-video-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      videoDialog.showModal();
+      video.currentTime = 0;
+      var playing = video.play();
+      if (playing) playing.catch(function () {}); // restano i controlli
+    });
+  });
+  videoDialog.querySelector('.video-close').addEventListener('click', function () { videoDialog.close(); });
+  videoDialog.addEventListener('click', function (e) { if (e.target === videoDialog) videoDialog.close(); });
+  videoDialog.addEventListener('close', function () { video.pause(); });
 
   /* ---------- Submit ---------- */
   // Le lead vengono salvate su Supabase dalla funzione serverless /api/lead.

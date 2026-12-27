@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Area rivenditori · Vendiamolatuaauto</title>
+<style>
+  :root {
+    --navy: #0F2D52;
+    --gold: #C9A227;
+    --bg: #ffffff;
+    --bg-subtle: #f5f7fa;
+    --text: #1C2733;
+    --muted: #5B6875;
+    --faint: #8A95A3;
+    --border: #DCE2EA;
+    --green: #2C6E35;
+    --green-bg: #EDF6EE;
+    --danger: #B3261E;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;
+    font-size: 15px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+
+  .topbar { background: var(--navy); border-bottom: 3px solid var(--gold); color: #fff; }
+  .topbar-inner {
+    max-width: 720px; margin: 0 auto; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .topbar .who { font-size: 13px; color: #B9C6D8; }
+  .topbar h1 { font-size: 16px; font-weight: 600; margin: 0; }
+  .link-btn {
+    background: none; border: 0; padding: 0;
+    color: #B9C6D8; text-decoration: underline; font-size: 13px; cursor: pointer;
+  }
+
+  /* ---------- Accesso ---------- */
+  .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .login-card { width: 100%; max-width: 360px; }
+  .login-card h2 { margin: 0 0 4px; font-size: 19px; }
+  .login-card .sub { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; }
+  .field-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+  .input {
+    width: 100%; padding: 11px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg); outline: none;
+  }
+  .input:focus { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(15,45,82,.12); }
+  .stack > * + * { margin-top: 14px; }
+  .aside { margin: 14px 0 0; text-align: center; font-size: 13.5px; }
+  .aside button { color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 13px 16px; border: 1px solid var(--border);
+    border-radius: 50px; background: var(--bg); font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn-gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .btn-call { background: var(--green); border-color: var(--green); color: #fff; text-decoration: none; }
+  .btn:disabled { opacity: .6; cursor: default; }
+
+  .alert {
+    padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+    background: #fdf0ef; color: var(--danger); border: 1px solid #f5d5d3;
+  }
+  .alert-ok { background: var(--green-bg); color: var(--green); border-color: #cfe3d4; }
+
+  /* ---------- Elenco ---------- */
+  .list { padding: 16px 0 40px; }
+  .count { color: var(--faint); font-size: 13px; margin: 0 0 10px; }
+  .lead-card { display: block; width: 100%; text-align: left; cursor: pointer; }
+  .lead-card + .lead-card { margin-top: 10px; }
+  .lead-card .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .lead-card .name { font-weight: 600; }
+  .lead-card .car { color: var(--muted); font-size: 14px; }
+  .lead-card .meta { color: var(--faint); font-size: 12.5px; margin-top: 6px; }
+  .amount { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 20px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .p-da_contattare { background: #FFF3D6; color: #8A6D1D; }
+  .p-chiamata      { background: #E7ECF4; color: #38618c; }
+  .p-appuntamento  { background: #EEE0F7; color: #6c4396; }
+  .p-concluso      { background: #DBEDDB; color: #2c6e35; }
+  .p-saltato       { background: #EBECED; color: #5f6368; }
+  .p-scartata      { background: #EBECED; color: #5f6368; }
+
+  /* ---------- Dettaglio ---------- */
+  .back {
+    background: none; border: 0; padding: 10px 0; color: var(--muted);
+    font-size: 14px; cursor: pointer;
+  }
+  .detail { padding: 0 0 48px; }
+  .detail h2 { font-size: 20px; margin: 0 0 2px; }
+  .detail .car-sub { color: var(--muted); margin: 0 0 16px; }
+  .block { margin-top: 14px; }
+  .block h3 {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--faint); margin: 0 0 8px; font-weight: 600;
+  }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14.5px; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .row .k { color: var(--muted); }
+  .row .v { text-align: right; font-weight: 500; word-break: break-word; }
+  .row .v a { color: var(--navy); }
+  .offer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--navy); color: #fff; border-radius: var(--radius); padding: 14px 16px;
+  }
+  .offer-row span:first-child { font-size: 13.5px; color: #B9C6D8; }
+  .offer-row .amount { font-size: 21px; }
+  .actions { display: grid; gap: 10px; margin-top: 14px; }
+  @media (min-width: 560px) { .actions { grid-template-columns: 1fr 1fr; } }
+  textarea.input { resize: vertical; min-height: 76px; }
+  .state-msg { padding: 40px 12px; text-align: center; color: var(--faint); }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 10px);
+    background: #2f2f2c; color: #fff; padding: 11px 18px; border-radius: 8px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .16s, transform .16s;
+    z-index: 50; max-width: 92vw;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ACCESSO -->
+<div class="login-screen" id="loginScreen" hidden>
+  <form class="card login-card stack" id="loginForm">
+    <div>
+      <h2>Area rivenditori</h2>
+      <p class="sub">Vendiamolatuaauto.com</p>
+    </div>
+    <div class="alert" id="loginError" hidden></div>
+    <div>
+      <label class="field-label" for="email">Email</label>
+      <input class="input" type="email" id="email" autocomplete="username" required>
+    </div>
+    <div>
+      <label class="field-label" for="password">Password</label>
+      <input class="input" type="password" id="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary" type="submit" id="loginSubmit">Accedi</button>
+    <p class="aside"><button class="link-btn" type="button" id="forgotLink">Password dimenticata?</button></p>
+  </form>
+
+  <!-- Richiesta del link di reimpostazione -->
+  <form class="card login-card stack" id="recoverForm" hidden>
+    <div>
+      <h2>Reimposta la password</h2>
+      <p class="sub">Ti inviamo un link per sceglierne una nuova.</p>
+    </div>
+    <div class="alert" id="recoverMessage" hidden></div>
+    <div>
+      <label class="field-label" for="recoverEmail">Email</label>
+      <input class="input" type="email" id="recoverEmail" autocomplete="username" required>
+    </div>
+    <button class="btn btn-primary" type="submit" id="recoverSubmit">Invia il link</button>
+    <p class="aside"><button class="link-btn" type="button" id="backToLogin">Torna all'accesso</button></p>
+  </form>
+
+  <!-- Scelta della nuova password, aperta dal link ricevuto via email -->
+  <form class="card login-card stack" id="resetForm" hidden>
+    <div>
+      <h2>Scegli la password</h2>
+      <p class="sub">Almeno 8 caratteri.</p>
+    </div>
+    <div class="alert" id="resetError" hidden></div>
+    <div>
+      <label class="field-label" for="newPassword">Nuova password</label>
+      <input class="input" type="password" id="newPassword" autocomplete="new-password" minlength="8" required>
+    </div>
+    <div>
+      <label class="field-label" for="confirmPassword">Conferma password</label>
+      <input class="input" type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required>
+    </div>
+    <button class="btn btn-primary" type="submit" id="resetSubmit">Salva la password</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="dealerName">Le tue richieste</h1>
+        <div class="who" id="dealerWho"></div>
+      </div>
+      <button class="link-btn" type="button" id="logoutBtn">Esci</button>
+    </div>
+  </div>
+
+  <!-- Elenco -->
+  <div class="wrap list" id="listView">
+    <p class="count" id="count"></p>
+    <div id="rows"></div>
+    <div class="state-msg" id="listState">Caricamento…</div>
+  </div>
+
+  <!-- Dettaglio -->
+  <div class="wrap detail" id="detailView" hidden>
+    <button class="back" type="button" id="backBtn">← Tutte le richieste</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+"use strict";
+
+/* Stessa impostazione di /admin: login con la chiave pubblica, e tutti i dati
+   dalle route /api/partner/*, che verificano il token lato server e
+   restituiscono soltanto le richieste di questo rivenditore. */
+
+const SESSION_KEY = 'vlta_partner_session';
+let config = null;
+
+async function loadConfig() {
+  if (config) return config;
+  const res = await fetch('/api/admin/config');
+  if (!res.ok) throw new Error('Configurazione non disponibile');
+  config = await res.json();
+  return config;
+}
+
+const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } };
+const writeSession = (s) => { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch {} };
+const clearSession = () => { try { localStorage.removeItem(SESSION_KEY); } catch {} };
+
+async function authRequest(path, body) {
+  const { supabaseUrl, anonKey } = await loadConfig();
+  const res = await fetch(`${supabaseUrl}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error_description || data.msg || data.error || 'Accesso non riuscito');
+  return data;
+}
+
+async function refreshSession() {
+  const s = readSession();
+  if (!s?.refresh_token) return null;
+  try {
+    const d = await authRequest('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+    const next = { access_token: d.access_token, refresh_token: d.refresh_token, email: d.user?.email || s.email };
+    writeSession(next);
+    return next;
+  } catch { clearSession(); return null; }
+}
+
+async function apiFetch(path, options = {}, isRetry = false) {
+  const s = readSession();
+  if (!s?.access_token) throw new Error('SESSION_EXPIRED');
+  const res = await fetch(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${s.access_token}`,
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+  if (res.status === 401 && !isRetry) {
+    const r = await refreshSession();
+    if (r) return apiFetch(path, options, true);
+    throw new Error('SESSION_EXPIRED');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Richiesta non riuscita');
+  return data;
+}
+
+/* ---------- Formattazione ---------- */
+const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const numero = new Intl.NumberFormat('it-IT');
+const dataOra = new Intl.DateTimeFormat('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const dataBreve = new Intl.DateTimeFormat('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const money = (v) => (v === null || v === undefined || v === '' ? null : euro.format(Number(v)));
+const quando = (v) => (v ? dataOra.format(new Date(v)) : null);
+
+const ESITI = {
+  da_contattare: 'Da contattare',
+  chiamata: 'Cliente chiamato',
+  appuntamento: 'Appuntamento fissato',
+  concluso: 'Affare concluso',
+  saltato: 'Affare saltato',
+  scartata: 'Richiesta scartata',
+};
+const CHIUSI = ['concluso', 'saltato', 'scartata'];
+
+const nomeCliente = (l) => [l.first_name, l.last_name].filter(Boolean).join(' ') || 'Cliente';
+const auto = (l) => [l.vehicle_make, l.vehicle_model, l.vehicle_version, l.vehicle_year].filter(Boolean).join(' ');
+
+/* ---------- Toast ---------- */
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg, isError) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.classList.toggle('error', !!isError);
+  toastEl.classList.add('show');
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3400);
+}
+
+/* ---------- Viste ---------- */
+const loginScreen = document.getElementById('loginScreen');
+const appEl = document.getElementById('app');
+const listView = document.getElementById('listView');
+const detailView = document.getElementById('detailView');
+const loginError = document.getElementById('loginError');
+
+const loginForm = document.getElementById('loginForm');
+const recoverForm = document.getElementById('recoverForm');
+const recoverMessage = document.getElementById('recoverMessage');
+const resetForm = document.getElementById('resetForm');
+const resetError = document.getElementById('resetError');
+
+/** Token della mail di recupero: vale come sessione, quindi resta solo qui. */
+let recoveryToken = null;
+
+function showAuthView(view) {
+  appEl.hidden = true;
+  loginScreen.hidden = false;
+  loginForm.hidden = view !== 'login';
+  recoverForm.hidden = view !== 'recover';
+  resetForm.hidden = view !== 'reset';
+}
+
+function showLogin(message, ok) {
+  showAuthView('login');
+  loginError.className = 'alert' + (ok ? ' alert-ok' : '');
+  loginError.hidden = !message;
+  if (message) loginError.textContent = message;
+}
+
+function showRecover(message, ok) {
+  showAuthView('recover');
+  recoverMessage.className = 'alert' + (ok ? ' alert-ok' : '');
+  recoverMessage.hidden = !message;
+  if (message) recoverMessage.textContent = message;
+  document.getElementById('recoverEmail').value = document.getElementById('email').value.trim();
+}
+
+/* ---------- Recupero password ---------- */
+
+// Messaggio unico: non deve rivelare quali indirizzi hanno un account.
+const RECOVERY_SENT = "Se l'indirizzo è associato a un account, riceverai a breve "
+  + "un'email con il link per reimpostare la password. Controlla anche lo spam.";
+
+async function requestRecovery(email) {
+  const { supabaseUrl, anonKey, siteUrl } = await loadConfig();
+  const base = (siteUrl || window.location.origin).replace(/\/+$/, '');
+  const res = await fetch(
+    `${supabaseUrl}/auth/v1/recover?redirect_to=${encodeURIComponent(base + '/partner')}`,
+    { method: 'POST', headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }) },
+  );
+  if (!res.ok) {
+    const d = await res.json().catch(() => ({}));
+    const e = new Error(d.error_description || d.msg || d.error || 'Richiesta non riuscita');
+    e.status = res.status;
+    throw e;
+  }
+}
+
+async function updatePassword(accessToken, password) {
+  const { supabaseUrl, anonKey } = await loadConfig();
+  const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    method: 'PUT',
+    headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = new Error(data.error_description || data.msg || data.error || 'Salvataggio non riuscito');
+    e.status = res.status;
+    throw e;
+  }
+  return data;
+}
+
+function clearRecoveryHash() {
+  try { window.history.replaceState(null, '', window.location.pathname + window.location.search); }
+  catch { window.location.hash = ''; }
+}
+
+/** Legge il frammento su cui atterra il link dell'email. */
+function consumeRecoveryHash() {
+  const raw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+  if (!raw) return null;
+  let params;
+  try { params = new URLSearchParams(raw); } catch { return null; }
+
+  if (params.get('error') || params.get('error_code')) {
+    clearRecoveryHash();
+    showRecover('Il link è scaduto o non è più valido. Richiedine uno nuovo qui sotto.');
+    return 'error';
+  }
+  if (params.get('type') === 'recovery' && params.get('access_token')) {
+    recoveryToken = params.get('access_token');
+    clearRecoveryHash();
+    showAuthView('reset');
+    resetError.hidden = true;
+    return 'reset';
+  }
+  return null;
+}
+
+document.getElementById('forgotLink').addEventListener('click', () => showRecover());
+document.getElementById('backToLogin').addEventListener('click', () => showLogin());
+
+recoverForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('recoverSubmit');
+  const email = document.getElementById('recoverEmail').value.trim();
+  if (!email) return;
+  btn.disabled = true;
+  btn.textContent = 'Invio…';
+  try {
+    await requestRecovery(email);
+    showRecover(RECOVERY_SENT, true);
+  } catch (error) {
+    if (error.status === 429 || /rate|limit|secondi|seconds/i.test(error.message)) {
+      showRecover('Troppe richieste ravvicinate. Attendi qualche minuto e riprova.');
+    } else {
+      showRecover(RECOVERY_SENT, true);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Invia il link';
+  }
+});
+
+resetForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('resetSubmit');
+  const pw = document.getElementById('newPassword').value;
+  const pw2 = document.getElementById('confirmPassword').value;
+  const fail = (m) => { resetError.className = 'alert'; resetError.textContent = m; resetError.hidden = false; };
+
+  if (pw.length < 8) return fail('La password deve avere almeno 8 caratteri.');
+  if (pw !== pw2) return fail('Le due password non coincidono.');
+  if (!recoveryToken) return showRecover('Il link non è più valido. Richiedine uno nuovo.');
+
+  resetError.hidden = true;
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  try {
+    await updatePassword(recoveryToken, pw);
+    recoveryToken = null;
+    clearRecoveryHash();
+    resetForm.reset();
+    showLogin('Password impostata. Ora puoi accedere.', true);
+  } catch (error) {
+    if (error.status === 401 || error.status === 403) {
+      recoveryToken = null;
+      clearRecoveryHash();
+      showRecover('Il link è scaduto o è già stato usato. Richiedine uno nuovo.');
+    } else if (/different from the old password/i.test(error.message)) {
+      fail('La nuova password deve essere diversa da quella precedente.');
+    } else {
+      fail(error.message);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Salva la password';
+  }
+});
+
+// Se /partner è già aperto, il link dell'email cambia solo il frammento.
+window.addEventListener('hashchange', () => { consumeRecoveryHash(); });
+function showList() {
+  loginScreen.hidden = true;
+  appEl.hidden = false;
+  listView.hidden = false;
+  detailView.hidden = true;
+}
+
+let leads = [];
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginSubmit');
+  loginError.hidden = true;
+  btn.disabled = true;
+  btn.textContent = 'Accesso…';
+  try {
+    const d = await authRequest('token?grant_type=password', {
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+    });
+    writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, email: d.user?.email });
+    await start();
+  } catch (error) {
+    showLogin(error.message === 'Invalid login credentials' ? 'Email o password non corretti.' : error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Accedi';
+    document.getElementById('password').value = '';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => { clearSession(); showLogin(); });
+document.getElementById('backBtn').addEventListener('click', () => { showList(); window.scrollTo(0, 0); });
+
+/* ---------- Elenco ---------- */
+function renderList() {
+  const rows = document.getElementById('rows');
+  rows.textContent = '';
+  const stato = document.getElementById('listState');
+
+  if (!leads.length) {
+    stato.textContent = 'Non ci sono ancora richieste affidate a te.';
+    stato.hidden = false;
+    document.getElementById('count').textContent = '';
+    return;
+  }
+  stato.hidden = true;
+
+  const aperte = leads.filter((l) => !CHIUSI.includes(l.dealer_outcome)).length;
+  document.getElementById('count').textContent =
+    `${leads.length} richieste · ${aperte} da gestire`;
+
+  for (const lead of leads) {
+    const card = document.createElement('button');
+    card.className = 'card lead-card';
+    card.type = 'button';
+
+    const head = document.createElement('div');
+    head.className = 'head';
+    const nome = document.createElement('span');
+    nome.className = 'name';
+    nome.textContent = nomeCliente(lead);
+    const pill = document.createElement('span');
+    const esito = lead.dealer_outcome || 'da_contattare';
+    pill.className = 'pill p-' + esito;
+    pill.textContent = ESITI[esito] || esito;
+    head.append(nome, pill);
+
+    const car = document.createElement('div');
+    car.className = 'car';
+    car.textContent = auto(lead) || 'Veicolo non specificato';
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const parti = [];
+    if (lead.vehicle_km !== null && lead.vehicle_km !== undefined) parti.push(numero.format(lead.vehicle_km) + ' km');
+    if (lead.city || lead.postal_code) parti.push([lead.postal_code, lead.city].filter(Boolean).join(' '));
+    if (money(lead.valuation_amount)) parti.push('Valutata ' + money(lead.valuation_amount));
+    if (lead.assigned_at) parti.push('Affidata il ' + dataBreve.format(new Date(lead.assigned_at)));
+    meta.textContent = parti.join(' · ');
+
+    card.append(head, car, meta);
+    card.addEventListener('click', () => openDetail(lead.id));
+    rows.appendChild(card);
+  }
+}
+
+/* ---------- Dettaglio ---------- */
+function riga(k, v, href) {
+  if (v === null || v === undefined || v === '') return null;
+  const r = document.createElement('div');
+  r.className = 'row';
+  const ke = document.createElement('span'); ke.className = 'k'; ke.textContent = k;
+  const ve = document.createElement('span'); ve.className = 'v';
+  if (href) { const a = document.createElement('a'); a.href = href; a.textContent = v; ve.appendChild(a); }
+  else ve.textContent = v;
+  r.append(ke, ve);
+  return r;
+}
+
+function blocco(titolo, righe) {
+  const utili = righe.filter(Boolean);
+  if (!utili.length) return null;
+  const b = document.createElement('div');
+  b.className = 'block';
+  const h = document.createElement('h3'); h.textContent = titolo;
+  const c = document.createElement('div'); c.className = 'card';
+  utili.forEach((r) => c.appendChild(r));
+  b.append(h, c);
+  return b;
+}
+
+function openDetail(id) {
+  const lead = leads.find((l) => l.id === id);
+  if (!lead) return;
+  listView.hidden = true;
+  detailView.hidden = false;
+  window.scrollTo(0, 0);
+
+  const body = document.getElementById('detailBody');
+  body.textContent = '';
+
+  const h = document.createElement('h2');
+  h.textContent = nomeCliente(lead);
+  const sub = document.createElement('p');
+  sub.className = 'car-sub';
+  sub.textContent = auto(lead);
+  body.append(h, sub);
+
+  if (lead.valuation_amount !== null && lead.valuation_amount !== undefined) {
+    const off = document.createElement('div');
+    off.className = 'offer-row';
+    const etichetta = document.createElement('span');
+    etichetta.textContent = 'Valutazione comunicata al cliente';
+    const cifra = document.createElement('span');
+    cifra.className = 'amount';
+    cifra.textContent = money(lead.valuation_amount);
+    off.append(etichetta, cifra);
+    body.appendChild(off);
+  }
+
+  if (lead.phone) {
+    const chiama = document.createElement('a');
+    chiama.className = 'btn btn-call';
+    chiama.style.marginTop = '14px';
+    chiama.href = 'tel:' + lead.phone.replace(/[^+\d]/g, '');
+    chiama.textContent = 'Chiama ' + nomeCliente(lead);
+    body.appendChild(chiama);
+  }
+
+  const contatto = blocco('Contatto', [
+    riga('Telefono', lead.phone, lead.phone ? 'tel:' + lead.phone.replace(/[^+\d]/g, '') : null),
+    riga('Email', lead.email, lead.email ? 'mailto:' + lead.email : null),
+    riga('Zona', [lead.postal_code, lead.city, lead.province].filter(Boolean).join(' ')),
+    riga('Affidata il', quando(lead.assigned_at)),
+  ]);
+  if (contatto) body.appendChild(contatto);
+
+  const risposte = lead.form_answers || {};
+  const veicolo = blocco('Veicolo', [
+    riga('Marca e modello', auto(lead)),
+    riga('Chilometraggio', lead.vehicle_km === null || lead.vehicle_km === undefined ? null : numero.format(lead.vehicle_km) + ' km'),
+    riga('Targa', lead.vehicle_plate),
+    riga('Alimentazione', lead.vehicle_fuel),
+    riga('Cambio', lead.vehicle_transmission),
+    riga('Condizioni dichiarate', lead.vehicle_condition),
+    riga('Libretto', risposte.librettoManutenzione),
+    riga('Revisione', risposte.revisione),
+    riga('Incidenti', risposte.incidenti),
+    riga('Problemi meccanici', risposte.problemiMeccanici),
+    riga('Finanziamento in corso', risposte.leasing),
+  ]);
+  if (veicolo) body.appendChild(veicolo);
+
+  /* --- Esito --- */
+  const b = document.createElement('div');
+  b.className = 'block';
+  const h3 = document.createElement('h3'); h3.textContent = 'Esito';
+  const box = document.createElement('div'); box.className = 'card stack';
+
+  const lab = document.createElement('label');
+  lab.className = 'field-label';
+  lab.setAttribute('for', 'esito');
+  lab.textContent = 'A che punto sei';
+  const sel = document.createElement('select');
+  sel.className = 'input';
+  sel.id = 'esito';
+  for (const [k, v] of Object.entries(ESITI)) {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = v;
+    if ((lead.dealer_outcome || 'da_contattare') === k) o.selected = true;
+    sel.appendChild(o);
+  }
+
+  const prezzoWrap = document.createElement('div');
+  prezzoWrap.hidden = true;
+  const prezzoLab = document.createElement('label');
+  prezzoLab.className = 'field-label';
+  prezzoLab.setAttribute('for', 'prezzo');
+  prezzoLab.textContent = 'A quanto hai acquistato (€)';
+  const prezzo = document.createElement('input');
+  prezzo.className = 'input'; prezzo.id = 'prezzo';
+  prezzo.type = 'text'; prezzo.inputMode = 'numeric'; prezzo.placeholder = 'Es. 15000';
+  prezzo.value = lead.purchase_price ? String(Math.round(Number(lead.purchase_price))) : '';
+  prezzo.addEventListener('input', () => { prezzo.value = prezzo.value.replace(/\D/g, ''); });
+  prezzoWrap.append(prezzoLab, prezzo);
+
+  const motivoWrap = document.createElement('div');
+  motivoWrap.hidden = true;
+  const motivoLab = document.createElement('label');
+  motivoLab.className = 'field-label';
+  motivoLab.setAttribute('for', 'motivo');
+  motivoLab.textContent = 'Perché non se n\'è fatto nulla';
+  const motivo = document.createElement('input');
+  motivo.className = 'input'; motivo.id = 'motivo'; motivo.type = 'text';
+  motivo.placeholder = 'Es. prezzo troppo basso per il cliente';
+  motivoWrap.append(motivoLab, motivo);
+
+  const noteLab = document.createElement('label');
+  noteLab.className = 'field-label';
+  noteLab.setAttribute('for', 'note');
+  noteLab.textContent = 'Note';
+  const note = document.createElement('textarea');
+  note.className = 'input'; note.id = 'note'; note.rows = 3;
+  note.placeholder = 'Quello che serve ricordare su questa richiesta';
+  note.value = lead.dealer_notes || '';
+
+  const salva = document.createElement('button');
+  salva.className = 'btn btn-gold';
+  salva.type = 'button';
+  salva.textContent = 'Salva esito';
+
+  const aggiorna = () => {
+    prezzoWrap.hidden = sel.value !== 'concluso';
+    motivoWrap.hidden = !['saltato', 'scartata'].includes(sel.value);
+  };
+  sel.addEventListener('change', aggiorna);
+  aggiorna();
+
+  salva.addEventListener('click', async () => {
+    salva.disabled = true;
+    salva.textContent = 'Salvataggio…';
+    try {
+      const data = await apiFetch('/api/partner/outcome', {
+        method: 'POST',
+        body: JSON.stringify({
+          leadId: lead.id,
+          outcome: sel.value,
+          note: note.value,
+          prezzo: prezzo.value || undefined,
+          motivo: motivo.value || undefined,
+        }),
+      });
+      const i = leads.findIndex((l) => l.id === lead.id);
+      if (i !== -1) leads[i] = { ...leads[i], ...data.lead };
+      renderList();
+      toast('Esito salvato.');
+      openDetail(lead.id);
+    } catch (error) {
+      if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
+      toast(error.message, true);
+      salva.disabled = false;
+      salva.textContent = 'Salva esito';
+    }
+  });
+
+  box.append(lab, sel, prezzoWrap, motivoWrap, noteLab, note, salva);
+  b.append(h3, box);
+  body.appendChild(b);
+}
+
+/* ---------- Avvio ---------- */
+async function load() {
+  try {
+    const data = await apiFetch('/api/partner/leads');
+    leads = data.leads || [];
+    document.getElementById('dealerName').textContent = data.dealer?.name || 'Le tue richieste';
+    document.getElementById('dealerWho').textContent = readSession()?.email || '';
+    renderList();
+  } catch (error) {
+    if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
+    document.getElementById('listState').textContent = error.message;
+  }
+}
+
+async function start() {
+  const s = readSession();
+  if (!s?.access_token) return showLogin();
+  showList();
+  await load();
+}
+
+(async function init() {
+  try { await loadConfig(); } catch (e) { return showLogin(e.message); }
+  // Il link di recupero ha la precedenza su una sessione già aperta.
+  if (consumeRecoveryHash()) return;
+  await start();
+})();
+</script>
+
+</body>
+</html>

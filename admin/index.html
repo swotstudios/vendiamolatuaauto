@@ -357,6 +357,23 @@
   }
   .consent-box strong { color: #2c6e35; }
 
+  .assign-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    background: var(--bg-subtle);
+  }
+  .assign-current {
+    border: 1px solid #d8cff0;
+    border-left: 3px solid #6c4396;
+    border-radius: var(--radius);
+    background: #f7f4fc;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .assign-current strong { color: #6c4396; }
+  .assign-current div { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+
   .email-card {
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -993,6 +1010,7 @@ const searchInput = document.getElementById('searchInput');
 const statusFilter = document.getElementById('statusFilter');
 
 let leads = [];
+let dealers = [];
 let openLeadId = null;
 // Identifica l'ultima richiesta partita: digitando in fretta possono essere in
 // volo più fetch e una risposta lenta non deve sovrascrivere una più recente.
@@ -1170,6 +1188,8 @@ const HANDLED_COLUMNS = new Set([
   'hot_at', 'dealer_contact_consent',
   // Dati del token della CTA: non servono all'operatore e non vanno esposti.
   'confirmation_token_hash', 'confirmation_token_expires_at',
+  // Mostrati nella sezione Rivenditore.
+  'assigned_dealer_id', 'assigned_at', 'dealer_outcome', 'dealer_outcome_at', 'dealer_notes',
 ]);
 
 const COLUMN_LABELS = {
@@ -1484,6 +1504,128 @@ function renderEmailSection(messages) {
   return s;
 }
 
+/** Esiti che il rivenditore può registrare, con l'etichetta che vede il gestore. */
+const DEALER_OUTCOMES = {
+  da_contattare: 'Da contattare',
+  chiamata: 'Cliente chiamato',
+  appuntamento: 'Appuntamento fissato',
+  concluso: 'Affare concluso',
+  saltato: 'Affare saltato',
+  scartata: 'Richiesta scartata',
+};
+
+/** Affidamento della lead a un rivenditore, e che cosa ne ha fatto. */
+function renderAssignmentSection(lead) {
+  const s = section('Rivenditore');
+  const box = document.createElement('div');
+  box.className = 'assign-box stack';
+
+  const assegnato = dealers.find((d) => d.id === lead.assigned_dealer_id);
+
+  if (lead.assigned_dealer_id) {
+    const corrente = document.createElement('div');
+    corrente.className = 'assign-current';
+    const chi = document.createElement('strong');
+    chi.textContent = assegnato ? assegnato.name : 'Rivenditore assegnato';
+    const quando = document.createElement('div');
+    const parti = [];
+    if (lead.assigned_at) parti.push(`Affidata il ${asDateTime(lead.assigned_at)}`);
+    if (lead.dealer_outcome) parti.push(DEALER_OUTCOMES[lead.dealer_outcome] || lead.dealer_outcome);
+    quando.textContent = parti.join(' · ');
+    corrente.append(chi, quando);
+    box.appendChild(corrente);
+
+    if (lead.dealer_notes) {
+      const note = document.createElement('div');
+      note.className = 'assign-current';
+      note.style.borderLeftColor = '#9b9a97';
+      note.style.background = 'var(--bg-subtle)';
+      const t = document.createElement('strong');
+      t.style.color = 'var(--text)';
+      t.textContent = 'Note del rivenditore';
+      const c = document.createElement('div');
+      c.textContent = lead.dealer_notes;
+      note.append(t, c);
+      box.appendChild(note);
+    }
+  }
+
+  if (!dealers.length) {
+    const vuoto = document.createElement('p');
+    vuoto.className = 'hint';
+    vuoto.textContent = 'Nessun rivenditore attivo: aggiungine uno nella tabella dealers per poter assegnare.';
+    box.appendChild(vuoto);
+    s.appendChild(box);
+    return s;
+  }
+
+  const label = document.createElement('label');
+  label.className = 'field-label';
+  label.setAttribute('for', 'dealerSelect');
+  label.textContent = lead.assigned_dealer_id ? 'Riassegna a' : 'Affida a';
+
+  const select = document.createElement('select');
+  select.className = 'input';
+  select.id = 'dealerSelect';
+  const vuota = document.createElement('option');
+  vuota.value = '';
+  vuota.textContent = 'Scegli un rivenditore…';
+  select.appendChild(vuota);
+  for (const d of dealers) {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = d.city ? `${d.name} — ${d.city}` : d.name;
+    if (d.id === lead.assigned_dealer_id) opt.selected = true;
+    select.appendChild(opt);
+  }
+
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-primary';
+  btn.type = 'button';
+  btn.textContent = lead.assigned_dealer_id ? 'Riassegna e avvisa' : 'Affida e avvisa';
+
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = 'Il rivenditore riceve una email con i dati del cliente e vede la richiesta nella sua area riservata.';
+
+  btn.addEventListener('click', async () => {
+    const dealerId = select.value;
+    if (!dealerId) { showToast('Scegli un rivenditore.', true); return; }
+    const scelto = dealers.find((d) => d.id === dealerId);
+
+    // Trasmette dati personali a un terzo: va confermato.
+    if (!window.confirm(
+      `Affidare questa lead a ${scelto.name}?\n\n` +
+      'Riceverà per email nome, telefono e dati del veicolo del cliente.')) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Invio…';
+    try {
+      const data = await apiFetch('/api/admin/assign', {
+        method: 'POST',
+        body: JSON.stringify({ leadId: lead.id, dealerId }),
+      });
+      const index = leads.findIndex((l) => l.id === lead.id);
+      if (index !== -1) leads[index] = { ...leads[index], ...data.lead };
+      renderTable();
+      openDrawer(lead.id);
+      showToast(data.emailInviata
+        ? `Lead affidata a ${data.dealerName}, avviso inviato.`
+        : `Lead affidata a ${data.dealerName}, ma l'email non è partita: ${data.erroreEmail}`,
+        !data.emailInviata);
+    } catch (error) {
+      if (error.message === 'SESSION_EXPIRED') return showLogin('Sessione scaduta, accedi di nuovo.');
+      showToast(error.message, true);
+      btn.disabled = false;
+      btn.textContent = 'Affida e avvisa';
+    }
+  });
+
+  box.append(label, select, btn, hint);
+  s.appendChild(box);
+  return s;
+}
+
 function renderTimelineSection(events) {
   const s = section('Storico');
 
@@ -1557,6 +1699,7 @@ function renderDrawer(lead, events, messages) {
     renderContactSection(lead),
     renderVehicleSection(lead),
   );
+  drawerBody.appendChild(renderAssignmentSection(lead));
   const emails = renderEmailSection(messages);
   if (emails) drawerBody.appendChild(emails);
   drawerBody.appendChild(renderTimelineSection(events));
@@ -1604,11 +1747,21 @@ document.addEventListener('keydown', (e) => {
    Avvio
    ========================================================================= */
 
+async function loadDealers() {
+  try {
+    const data = await apiFetch('/api/admin/dealers');
+    dealers = data.dealers || [];
+  } catch (error) {
+    // L'elenco serve solo alla tendina: se non arriva, il resto funziona.
+    if (error.message !== 'SESSION_EXPIRED') console.error('rivenditori non caricati', error);
+  }
+}
+
 async function startApp() {
   const session = readSession();
   if (!session?.access_token) return showLogin();
   showApp(session.email);
-  await loadLeads();
+  await Promise.all([loadLeads(), loadDealers()]);
 }
 
 (async function init() {

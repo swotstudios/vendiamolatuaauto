@@ -137,31 +137,66 @@ export default async function handler(req, res) {
     // banner. Senza quel sì non parte nulla: il fatto che l'invio avvenga dal
     // server non lo rende esente dal consenso.
     const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
-    // Chi ha acconsentito e non viene inviato è una conversione persa: Meta
-    // non la vedrà mai e nessuno se ne accorgerebbe. Meglio lasciarne traccia.
-    if (meta.consenso === true && !capiConfigured()) {
-      console.error('[api/lead] consenso dato ma la Conversions API non è'
-        + ' configurata: manca META_CAPI_TOKEN. Conversione non inviata.');
-    }
-    if (meta.consenso === true && capiConfigured()) {
-      inviaConversione({
-        lead: row,
-        meta,
-        ip: indirizzoClient(req),
-        userAgent: req.headers['user-agent'],
-      })
-        .then((esito) => {
-          if (!esito.inviato) console.error('[api/lead] conversione non inviata:', esito.motivo);
-        })
-        .catch((e) => console.error('[api/lead] conversione non inviata', e));
+
+    // Conversione a Meta e avviso per noi: due cose che non riguardano chi ha
+    // compilato, ma che vanno PORTATE A TERMINE prima di rispondere.
+    //
+    // Il motivo è come funzionano le funzioni serverless: appena mandano la
+    // risposta vengono congelate, e qualunque richiesta ancora in volo muore
+    // lì, a metà. Lanciarle e proseguire sembra efficiente e invece le perde,
+    // senza nemmeno lasciare un errore, perché il codice che avrebbe dovuto
+    // leggerne l'esito non viene più eseguito.
+    //
+    // Si aspettano quindi davvero, ma con un tetto di tempo: se Meta o Resend
+    // sono lenti, chi ha compilato non deve restare a guardare la rotella. La
+    // richiesta è già salvata nel database: a quel punto la conferma gliela
+    // possiamo dare comunque.
+    const TETTO_MS = 3500;
+    const lavori = [];
+
+    if (meta.consenso === true) {
+      if (!capiConfigured()) {
+        // Chi ha acconsentito e non viene inviato è una conversione persa:
+        // Meta non la vedrà mai e nessuno se ne accorgerebbe.
+        console.error('[api/lead] consenso dato ma la Conversions API non è'
+          + ' configurata: manca META_CAPI_TOKEN. Conversione non inviata.');
+      } else {
+        lavori.push(
+          inviaConversione({
+            lead: row,
+            meta,
+            ip: indirizzoClient(req),
+            userAgent: req.headers['user-agent'],
+          })
+            .then((esito) => {
+              if (!esito.inviato) {
+                console.error('[api/lead] conversione non inviata:', esito.motivo);
+              }
+            })
+            .catch((e) => console.error('[api/lead] conversione non inviata', e)),
+        );
+      }
     }
 
-    // L'avviso è l'ultima cosa e non blocca nulla: se Resend è lento o fermo,
-    // la lead è già salvata e chi ha compilato vede comunque la conferma.
     if (DESTINATARI_AVVISO.length && isEmailConfigured()) {
       const messaggio = avvisoNuovaLead(row);
-      Promise.all(DESTINATARI_AVVISO.map((to) => sendEmail({ to, ...messaggio })))
-        .catch((e) => console.error('[api/lead] avviso non inviato', e));
+      lavori.push(
+        Promise.all(DESTINATARI_AVVISO.map((to) => sendEmail({ to, ...messaggio })))
+          .catch((e) => console.error('[api/lead] avviso non inviato', e)),
+      );
+    }
+
+    if (lavori.length) {
+      let scadenza;
+      const tempoScaduto = new Promise((risolvi) => {
+        scadenza = setTimeout(() => {
+          console.error('[api/lead] invii secondari oltre i', TETTO_MS, 'ms:'
+            + ' rispondo lo stesso, la richiesta è salva');
+          risolvi();
+        }, TETTO_MS);
+      });
+      await Promise.race([Promise.allSettled(lavori), tempoScaduto]);
+      clearTimeout(scadenza);
     }
 
     return sendJson(res, 201, { ok: true, id: row.id });

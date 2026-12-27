@@ -34,15 +34,16 @@
   .container { width: 90%; max-width: var(--max-width); margin: 0 auto; }
 
   .site-header {
-    background: var(--color-primary);
-    border-bottom: 3px solid var(--color-accent);
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
   }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
-  .logo img { height: 64px; width: auto; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+  .logo img { width: 230px; max-width: 58vw; height: auto; }
   .back-link {
+    white-space: nowrap;
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: var(--color-primary);
     text-decoration: none;
   }
   .back-link:hover { text-decoration: underline; }
@@ -108,7 +109,6 @@
 
   footer {
     background: var(--color-primary);
-    border-top: 3px solid var(--color-accent);
     color: rgba(255,255,255,0.7);
     padding: 28px 0;
     text-align: center;
@@ -122,7 +122,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a href="index.html" class="logo" aria-label="Vendiamolatuaauto.com">
-      <img src="assets/logo_header.png" alt="Vendiamolatuaauto.com">
+      <img src="assets/logo-nome-chiaro.svg" width="230" height="24" alt="Vendiamolatuaauto.com">
     </a>
     <a href="index.html" class="back-link">← Torna al sito</a>
   </div>

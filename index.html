@@ -74,40 +74,103 @@
   }
 
   /* ---------- Header ---------- */
+  /* In cima: logo completo su bianco. Scorrendo: barra bassa con il solo nome. */
   .site-header {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 1000;
-    background: var(--color-primary);
-    border-bottom: 3px solid var(--color-accent);
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    transition: box-shadow 0.25s ease;
   }
+  .site-header.scrolled { box-shadow: 0 6px 20px rgba(15,45,82,0.10); }
   .header-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 32px;
     padding: 10px 0;
   }
+  .logo {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 240px;
+    height: 58px;
+    transition: height 0.25s ease;
+  }
   .logo img {
-    height: 52px;
-    width: auto;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: none;
+    height: auto;
+    transition: opacity 0.25s ease;
   }
-  @media (min-width: 480px) {
-    .logo img { height: 64px; }
-  }
-  @media (min-width: 768px) {
-    .logo img { height: 72px; }
-  }
-  .header-cta {
-    display: none;
-  }
-  @media (min-width: 640px) {
-    .header-cta { display: inline-flex; }
-  }
+  .logo .logo-full { width: 190px; }
+  .logo .logo-name { width: 240px; opacity: 0; }
+  .scrolled .logo { height: 32px; }
+  .scrolled .logo .logo-full { opacity: 0; }
+  .scrolled .logo .logo-name { opacity: 1; }
+  .header-nav { display: none; }
 
+  @media (min-width: 768px) {
+    .header-inner { justify-content: flex-start; padding: 14px 0; }
+    .logo { width: 270px; height: 63px; }
+    .logo img { left: 0; transform: translateY(-50%); }
+    .logo .logo-full { width: 210px; }
+    .logo .logo-name { width: 270px; }
+    .scrolled .logo { height: 36px; }
+    .site-header .header-cta { margin-left: auto; }
+  }
+  @media (min-width: 960px) {
+    /* logo a sinistra, link al centro, pulsante a destra: nessun buco quando il pulsante è nascosto */
+    .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; }
+    .header-nav { display: flex; gap: 24px; }
+    .header-nav a {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--color-primary);
+      text-decoration: none;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .header-nav a:hover { border-bottom-color: var(--color-accent); }
+    .site-header .header-cta { margin-left: 0; justify-self: end; }
+  }
+  @media (min-width: 960px) and (max-width: 1139px) {
+    .header-inner { gap: 14px; }
+    .header-nav { gap: 16px; }
+    .logo { width: 230px; }
+    .logo .logo-full { width: 185px; }
+    .logo .logo-name { width: 230px; }
+    .header-nav a { font-size: 13.5px; white-space: nowrap; }
+  }
   .site-header .header-cta { transition: opacity 0.2s ease, visibility 0.2s ease; }
   .site-header .header-cta.is-hidden { opacity: 0; visibility: hidden; }
+
+  /* Sul telefono il pulsante sta in basso, a portata di pollice */
+  .mobile-cta { display: none; }
+  @media (max-width: 767px) {
+    .site-header .header-cta { display: none; }
+    .mobile-cta {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      padding: 10px 5% calc(12px + env(safe-area-inset-bottom));
+      background: #fff;
+      box-shadow: 0 -6px 18px rgba(15,45,82,0.14);
+      transition: transform 0.25s ease, visibility 0.25s ease;
+    }
+    .mobile-cta .btn { width: 100%; min-height: 52px; font-size: 16px; }
+    .mobile-cta.is-hidden { transform: translateY(100%); visibility: hidden; }
+  }
 
   /* ---------- Buttons ---------- */
   .btn {
@@ -1153,7 +1216,6 @@
   /* ---------- Footer ---------- */
   footer {
     background: var(--color-primary);
-    border-top: 3px solid var(--color-accent);
     color: #fff;
     padding: 48px 0 24px;
   }
@@ -1173,7 +1235,7 @@
       row-gap: 34px;
     }
   }
-  .footer-logo img { height: 60px; width: auto; margin-bottom: 14px; }
+  .footer-logo img { width: 220px; height: auto; margin-bottom: 16px; }
   .footer-logo p { font-size: 14px; color: rgba(255,255,255,0.6); max-width: 320px; line-height: 1.5; }
   .footer-col h4 { font-size: 14px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 14px; color: var(--color-accent); }
   .footer-col a {
@@ -1231,7 +1293,7 @@
 
   @media (max-width: 639px) {
     section { padding: 48px 0; }
-    section[id] { scroll-margin-top: 44px; }
+    section[id] { scroll-margin-top: 36px; }
     .desk { display: none; }
     .section-title { font-size: 26px; }
     .section-subtitle { font-size: 15px; margin-bottom: 26px; }
@@ -1330,6 +1392,7 @@
     .faq-question { padding: 16px 18px; font-size: 15px; }
 
     .footer-col a { margin-bottom: 0; padding: 8px 0; line-height: 1.4; }
+    footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
@@ -1338,8 +1401,14 @@
 <header class="site-header">
   <div class="container header-inner">
     <a href="#" class="logo" aria-label="Vendiamolatuaauto.com">
-      <img src="assets/logo_header.png" alt="Vendiamolatuaauto.com">
+      <img class="logo-full" src="assets/logo-chiaro.svg" width="190" height="57" alt="Vendiamolatuaauto.com">
+      <img class="logo-name" src="assets/logo-nome-chiaro.svg" width="240" height="25" alt="">
     </a>
+    <nav class="header-nav" aria-label="Sezioni">
+      <a href="#come-funziona">Come funziona</a>
+      <a href="#perche-sceglierci">Perché noi</a>
+      <a href="#faq">Domande frequenti</a>
+    </nav>
     <a href="#form" class="btn btn-primary btn-small header-cta is-hidden">Scopri quanto vale</a>
   </div>
 </header>
@@ -1923,7 +1992,7 @@
 <footer>
   <div class="container footer-inner">
     <div class="footer-logo">
-      <img src="assets/logo_header.png" alt="Vendiamolatuaauto.com">
+      <img src="assets/logo-scuro.svg" width="220" height="66" alt="Vendiamolatuaauto.com" loading="lazy">
       <p>Il servizio gratuito che ti mette in contatto con rivenditori selezionati per vendere la tua auto in modo semplice e sicuro.</p>
     </div>
     <div class="footer-col">
@@ -1945,6 +2014,10 @@
     <span>P.IVA 05202650262</span>
   </div>
 </footer>
+
+<div class="mobile-cta is-hidden">
+  <a href="#form" class="btn btn-primary">Scopri quanto vale</a>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -2633,18 +2706,29 @@
     if (formCar.marca.value && formCar.input.value) annoSelect.focus({ preventScroll: true });
   });
 
-  /* ---------- Pulsante in header: solo quando hero e form non si vedono ---------- */
-  var headerCta = document.querySelector('.header-cta');
-  var onScreen = new Set();
-  var ctaObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) onScreen.add(entry.target);
-      else onScreen.delete(entry.target);
-    });
-    headerCta.classList.toggle('is-hidden', onScreen.size > 0);
-  }, { rootMargin: '-75px 0px 0px 0px' });
-  ctaObserver.observe(document.getElementById('heroQuick'));
-  ctaObserver.observe(form);
+  /* ---------- Header compatto quando si scorre ---------- */
+  var siteHeader = document.querySelector('.site-header');
+  function updateHeader() { siteHeader.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+
+  /* ---------- Pulsante fisso: solo quando hero e form non si vedono ---------- */
+  // In alto su computer, in basso sul telefono. Sul telefono si nasconde anche
+  // davanti al video, per non coprirne i controlli.
+  function toggleWhenOffScreen(button, targets) {
+    var onScreen = new Set();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) onScreen.add(entry.target);
+        else onScreen.delete(entry.target);
+      });
+      button.classList.toggle('is-hidden', onScreen.size > 0);
+    }, { rootMargin: '-60px 0px 0px 0px' });
+    targets.forEach(function (target) { observer.observe(target); });
+  }
+  var heroQuick = document.getElementById('heroQuick');
+  toggleWhenOffScreen(document.querySelector('.header-cta'), [heroQuick, form]);
+  toggleWhenOffScreen(document.querySelector('.mobile-cta'), [heroQuick, form, document.querySelector('.video-frame')]);
 
   /* ---------- Video: parte solo al tocco ---------- */
   var video = document.querySelector('.video-frame video');

@@ -677,6 +677,9 @@ function openDetail(id) {
     riga('Targa', lead.vehicle_plate),
     riga('Alimentazione', lead.vehicle_fuel),
     riga('Cambio', lead.vehicle_transmission),
+    riga('Carrozzeria', risposte.carrozzeria),
+    riga('Cilindrata', risposte.cilindrata ? risposte.cilindrata + ' cm³' : null),
+    riga('Potenza', risposte.potenza),
     riga('Colore', risposte.coloreEsterno),
     // vehicle_condition e condizioniGenerali contengono lo stesso valore:
     // mostrarne uno solo evita una riga ripetuta.

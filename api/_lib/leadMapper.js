@@ -14,6 +14,10 @@ import { HttpError } from './supabase.js';
 export const STEP2_KEYS = [
   'alimentazione',
   'cambio',
+  'carrozzeria',
+  'versione',
+  'cilindrata',
+  'potenza',
   'librettoManutenzione',
   'revisione',
   'tipoVenditore',
@@ -31,6 +35,10 @@ export const STEP2_KEYS = [
 export const STEP2_LABELS = {
   alimentazione: 'Alimentazione',
   cambio: 'Cambio',
+  carrozzeria: 'Carrozzeria',
+  versione: 'Versione',
+  cilindrata: 'Cilindrata',
+  potenza: 'Potenza',
   librettoManutenzione: 'Libretto di manutenzione',
   revisione: 'Revisione ultimi 6 mesi',
   tipoVenditore: 'Tipo venditore',
@@ -135,6 +143,11 @@ export function mapFormToLead(payload) {
     vehicle_condition: trimmed(step2.condizioniGenerali),
     vehicle_fuel: trimmed(step2.alimentazione),
     vehicle_transmission: trimmed(step2.cambio),
+    // La versione ha una colonna sua perché entra nel nome del veicolo:
+    // "Volkswagen Golf 1.6 TDI 2018" dice molto più di "Volkswagen Golf".
+    // Cilindrata, potenza e carrozzeria restano fra le risposte: servono a
+    // leggere la scheda, non a comporre un titolo.
+    vehicle_version: trimmed(step2.versione),
 
     desired_price: toInteger(step3.prezzoDesiderato),
     form_answers,

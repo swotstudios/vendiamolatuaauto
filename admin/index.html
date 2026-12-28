@@ -1479,16 +1479,25 @@ const drawerTitle = document.getElementById('drawerTitle');
 const drawerSubtitle = document.getElementById('drawerSubtitle');
 
 // Etichette delle domande dello step 2, salvate in leads.form_answers.
+// Da tenere allineate a STEP2_LABELS in api/_lib/leadMapper.js: senza un
+// passo di build la pagina non può importare il modulo del server, e una
+// chiave che manca qui compare come l'ha scritta il programmatore.
 const FORM_ANSWER_LABELS = {
+  alimentazione: 'Alimentazione',
+  cambio: 'Cambio',
+  carrozzeria: 'Carrozzeria',
+  versione: 'Versione',
+  cilindrata: 'Cilindrata',
+  potenza: 'Potenza',
   librettoManutenzione: 'Libretto di manutenzione',
   revisione: 'Revisione ultimi 6 mesi',
   tipoVenditore: 'Tipo venditore',
   partitaIva: 'Partita IVA',
   leasing: 'Leasing / finanziamento in corso',
-  incidenti: 'Incidenti subiti',
-  guidabile: 'Auto guidabile',
+  incidenti: 'Incidenti dichiarati',
+  guidabile: 'Auto marciante',
   condizioniGenerali: 'Condizioni generali',
-  problemiMeccanici: 'Problemi meccanici o spie accese',
+  problemiMeccanici: 'Difetti meccanici o elettrici',
   descrizioneProblema: 'Descrizione del problema',
   coloreEsterno: 'Colore esterno',
 };

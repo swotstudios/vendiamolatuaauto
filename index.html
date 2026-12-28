@@ -915,6 +915,23 @@
 
   .wizard-dependent-field { margin-top: 14px; max-width: 320px; width: 100%; min-width: 0; }
 
+  /* Tre dati che si leggono dallo stesso libretto: affiancati occupano una
+     riga sola invece di tre domande, e il questionario resta corto. */
+  .wizard-field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .wizard-field-grid .field { margin: 0; min-width: 0; }
+  .wizard-field-grid label { display: block; margin-bottom: 6px; }
+  .wizard-question-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    opacity: 0.75;
+  }
+
   .phone-row { display: flex; gap: 10px; min-width: 0; }
   .phone-row select {
     flex: 0 0 100px;
@@ -2149,15 +2166,35 @@
       { key: 'alimentazione', question: 'Che alimentazione ha la tua auto?',
         options: ['Benzina', 'Diesel', 'GPL', 'Metano', 'Ibrida', 'Elettrica'] },
       { key: 'cambio', question: 'Che tipo di cambio ha?', options: ['Manuale', 'Automatico'] },
+      { key: 'carrozzeria', question: 'Che tipo di carrozzeria ha?',
+        options: ['Berlina', 'Station wagon', 'SUV o fuoristrada', 'Coupé',
+                  'Cabrio', 'Monovolume', 'City car', 'Altro'] },
+      // Tre dati che stanno sulla stessa pagina del libretto. Facoltativi di
+      // proposito: chi non ce l'ha sottomano tira a indovinare, e una
+      // cilindrata inventata vale meno di una casella vuota.
+      { key: 'datiTecnici', type: 'fields', required: false,
+        question: 'Qualche dato tecnico, se lo conosci',
+        hint: 'Li trovi sul libretto di circolazione. Puoi anche saltarli.',
+        fields: [
+          { key: 'versione', label: 'Versione o allestimento',
+            placeholder: 'Es. 1.6 TDI Comfortline', maxlength: 60, required: false },
+          { key: 'cilindrata', label: 'Cilindrata (cm³)',
+            placeholder: 'Es. 1600', numeric: true, maxlength: 6, required: false },
+          { key: 'potenza', label: 'Potenza (CV o kW)',
+            placeholder: 'Es. 110 CV', maxlength: 20, required: false },
+        ] },
       { key: 'librettoManutenzione', question: 'Hai il libretto di manutenzione (o certificato digitale)?', options: ['Sì', 'No'] },
       { key: 'revisione', question: 'Hai fatto la revisione dell\'auto negli ultimi 6 mesi?', options: ['Sì', 'No', 'È già scaduta'] },
       { key: 'tipoVenditore', question: 'Vendi come privato?', options: ['Privato', 'Azienda'],
         dependent: { key: 'partitaIva', showWhen: 'Azienda', label: 'Partita IVA (facoltativo)', placeholder: 'Es. IT01234567890' } },
       { key: 'leasing', question: 'È in corso un leasing o finanziamento sulla tua auto?', options: ['Sì', 'No'] },
-      { key: 'incidenti', question: 'L\'auto ha mai subito incidenti?', options: ['Sì', 'No'], info: 'Indica se l\'auto è stata coinvolta in incidenti che hanno richiesto riparazioni strutturali.' },
-      { key: 'guidabile', question: 'L\'auto è in condizione di essere guidata?', options: ['Sì', 'No'] },
-      { key: 'condizioniGenerali', question: 'Come definiresti le condizioni generali dell\'auto?', options: ['In perfette condizioni', 'Utilizzo moderato', 'Utilizzo intenso'] },
-      { key: 'problemiMeccanici', question: 'Sono presenti problemi meccanici o spie di avaria accese?', options: ['Sì', 'No'],
+      { key: 'incidenti', question: 'L\'auto ha subito incidenti, che tu sappia?', options: ['Sì', 'No'], info: 'Indica se l\'auto è stata coinvolta in incidenti che hanno richiesto riparazioni strutturali. Se l\'hai comprata usata e non lo sai, rispondi No: nessuno ti chiede di garantire quello che non puoi sapere.' },
+      // La chiave resta 'guidabile': cambia la domanda, non il dato, e le
+      // richieste già in archivio restano confrontabili con le nuove.
+      { key: 'guidabile', question: 'L\'auto è marciante?', options: ['Sì', 'No'],
+        info: 'Marciante vuol dire che si muove con i suoi mezzi, anche se ha qualche difetto. Un\'auto ferma da mesi o che non parte non lo è.' },
+      { key: 'condizioniGenerali', question: 'Come definiresti le condizioni generali dell\'auto?', options: ['Ottime', 'Buone', 'Scarse'] },
+      { key: 'problemiMeccanici', question: 'Ci sono difetti meccanici o elettrici?', options: ['Sì', 'No'],
         dependent: { key: 'descrizioneProblema', type: 'textarea', showWhen: 'Sì', label: 'Descrivi il problema (facoltativo)', placeholder: 'Descrivi brevemente il problema (facoltativo)' } },
       { key: 'coloreEsterno', question: 'Qual è il colore dell\'esterno della tua auto?', colors: true, required: false, options: [
           { label: 'Grigio', color: '#9CA3AF' }, { label: 'Nero', color: '#1C1C1C' }, { label: 'Bianco', color: '#FFFFFF' },
@@ -2195,6 +2232,43 @@
       });
       wrap.appendChild(infoBtn);
       wrap.appendChild(infoPanel);
+    }
+
+    // Alcune risposte non sono una scelta fra opzioni ma un dato da
+    // scrivere. Qui vengono raccolte in un blocco unico, così tre dati
+    // tecnici costano al visitatore una riga, non tre domande.
+    if (field.type === 'fields') {
+      if (field.hint) {
+        var hintEl = document.createElement('span');
+        hintEl.className = 'wizard-question-hint';
+        hintEl.textContent = field.hint;
+        wrap.appendChild(hintEl);
+      }
+      var grid = document.createElement('div');
+      grid.className = 'wizard-field-grid';
+      field.fields.forEach(function (sub) {
+        var cell = document.createElement('div');
+        cell.className = 'field';
+        var lab = document.createElement('label');
+        lab.textContent = sub.label;
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.setAttribute('data-subfield', sub.key);
+        inp.placeholder = sub.placeholder || '';
+        if (sub.numeric) inp.setAttribute('inputmode', 'numeric');
+        if (sub.maxlength) inp.maxLength = sub.maxlength;
+        inp.addEventListener('input', function () {
+          state['step' + stepNum][sub.key] = this.value;
+          wrap.classList.remove('invalid');
+          saveState();
+        });
+        cell.appendChild(lab);
+        cell.appendChild(inp);
+        grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+      fieldsContainers[stepNum].appendChild(wrap);
+      return;
     }
 
     var group = document.createElement('div');
@@ -2344,6 +2418,15 @@
     wizardConfig[stepNum].forEach(function (field) {
       if (field.required === false) return; // domanda facoltativa (es. colore esterno)
       var wrap = form.querySelector('.wizard-question[data-field="' + field.key + '"]');
+      if (field.type === 'fields') {
+        // Vale come risposta se ogni campo dichiarato obbligatorio è pieno.
+        var mancanti = field.fields.filter(function (sub) {
+          return sub.required !== false && !state['step' + stepNum][sub.key];
+        });
+        wrap.classList.toggle('invalid', mancanti.length > 0);
+        if (mancanti.length) allValid = false;
+        return;
+      }
       var answered = !!state['step' + stepNum][field.key];
       wrap.classList.toggle('invalid', !answered);
       if (!answered) allValid = false;
@@ -2664,10 +2747,17 @@
     var stepData = snapshot.step2 || {};
     state.step2 = stepData;
     wizardConfig[2].forEach(function (field) {
-      var answer = stepData[field.key];
-      if (!answer) return;
       var wrap = form.querySelector('.wizard-question[data-field="' + field.key + '"]');
       if (!wrap) return;
+      if (field.type === 'fields') {
+        field.fields.forEach(function (sub) {
+          var input = wrap.querySelector('[data-subfield="' + sub.key + '"]');
+          if (input && stepData[sub.key]) input.value = stepData[sub.key];
+        });
+        return;
+      }
+      var answer = stepData[field.key];
+      if (!answer) return;
       Array.prototype.forEach.call(wrap.querySelectorAll('.pill'), function (btn) {
         var text = btn.querySelector('span:last-child').textContent;
         btn.setAttribute('aria-pressed', text === answer ? 'true' : 'false');
@@ -2841,6 +2931,10 @@
         incidenti: state.step2.incidenti || null,
         alimentazione: state.step2.alimentazione || null,
         cambio: state.step2.cambio || null,
+        carrozzeria: state.step2.carrozzeria || null,
+        versione: state.step2.versione || null,
+        cilindrata: state.step2.cilindrata || null,
+        potenza: state.step2.potenza || null,
         guidabile: state.step2.guidabile || null,
         condizioniGenerali: state.step2.condizioniGenerali || null,
         problemiMeccanici: state.step2.problemiMeccanici || null,

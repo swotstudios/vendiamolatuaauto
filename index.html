@@ -2142,6 +2142,13 @@
   // la valutazione definitiva la fa il rivenditore vedendo l'auto di persona.
   var wizardConfig = {
     2: [
+      // Alimentazione e cambio spostano il prezzo più di quasi ogni altra
+      // risposta: senza, chi deve fare una proposta tira a indovinare o
+      // telefona per chiederli. Stanno in testa perché si risponde in un
+      // secondo e non spaventano.
+      { key: 'alimentazione', question: 'Che alimentazione ha la tua auto?',
+        options: ['Benzina', 'Diesel', 'GPL', 'Metano', 'Ibrida', 'Elettrica'] },
+      { key: 'cambio', question: 'Che tipo di cambio ha?', options: ['Manuale', 'Automatico'] },
       { key: 'librettoManutenzione', question: 'Hai il libretto di manutenzione (o certificato digitale)?', options: ['Sì', 'No'] },
       { key: 'revisione', question: 'Hai fatto la revisione dell\'auto negli ultimi 6 mesi?', options: ['Sì', 'No', 'È già scaduta'] },
       { key: 'tipoVenditore', question: 'Vendi come privato?', options: ['Privato', 'Azienda'],
@@ -2832,6 +2839,8 @@
         partitaIva: state.step2.partitaIva || null,
         leasing: state.step2.leasing || null,
         incidenti: state.step2.incidenti || null,
+        alimentazione: state.step2.alimentazione || null,
+        cambio: state.step2.cambio || null,
         guidabile: state.step2.guidabile || null,
         condizioniGenerali: state.step2.condizioniGenerali || null,
         problemiMeccanici: state.step2.problemiMeccanici || null,

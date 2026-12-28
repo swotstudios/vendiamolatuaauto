@@ -12,6 +12,8 @@ import { HttpError } from './supabase.js';
 
 /** Chiavi dello step 2 salvate in `form_answers`, nell'ordine di comparsa nel form. */
 export const STEP2_KEYS = [
+  'alimentazione',
+  'cambio',
   'librettoManutenzione',
   'revisione',
   'tipoVenditore',
@@ -27,6 +29,8 @@ export const STEP2_KEYS = [
 
 /** Etichette leggibili delle domande dello step 2, usate dalla dashboard. */
 export const STEP2_LABELS = {
+  alimentazione: 'Alimentazione',
+  cambio: 'Cambio',
   librettoManutenzione: 'Libretto di manutenzione',
   revisione: 'Revisione ultimi 6 mesi',
   tipoVenditore: 'Tipo venditore',
@@ -125,9 +129,12 @@ export function mapFormToLead(payload) {
     vehicle_year: toInteger(step1.anno),
     vehicle_km: toInteger(step1.km),
     vehicle_plate: trimmed(step3.targa)?.toUpperCase() ?? null,
-    // Lo step 2 chiede le condizioni generali con una domanda a pillole: è
-    // l'unica risposta dello step che ha già una colonna dedicata.
+    // Tre risposte dello step 2 hanno una colonna dedicata, e vanno scritte
+    // lì oltre che nel questionario: è da quelle colonne che leggono la
+    // scheda del rivenditore e le funzioni di riepilogo, non dal JSON.
     vehicle_condition: trimmed(step2.condizioniGenerali),
+    vehicle_fuel: trimmed(step2.alimentazione),
+    vehicle_transmission: trimmed(step2.cambio),
 
     desired_price: toInteger(step3.prezzoDesiderato),
     form_answers,

@@ -47,6 +47,10 @@ function avvisoNuovaLead(lead) {
     ['Telefono', telefono || '—'],
     ['Email', lead.email || '—'],
     ['Auto', auto],
+    // Alimentazione e cambio cambiano il valore dell'auto più di quasi ogni
+    // altro dato: stanno accanto al modello, non in fondo.
+    ['Alimentazione', lead.vehicle_fuel || '—'],
+    ['Cambio', lead.vehicle_transmission || '—'],
     ['Targa', lead.vehicle_plate || '—'],
     ['CAP', lead.postal_code || '—'],
     ['Prezzo desiderato', lead.desired_price ? `${lead.desired_price} €` : '—'],

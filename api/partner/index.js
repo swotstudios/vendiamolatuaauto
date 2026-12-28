@@ -25,13 +25,31 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * capire l'auto. Restano fuori, deliberatamente, le note interne del gestore,
  * i token di conferma e il margine stimato.
  */
+/**
+ * Cosa il rivenditore vede di una lead che gli è stata affidata.
+ *
+ * Il criterio è: tutto ciò che il cliente ha dichiarato sulla propria auto e
+ * sulle proprie intenzioni. Chi deve fare una proposta ha bisogno del quadro
+ * intero, e un dato raccolto che resta nel database non serve a nessuno.
+ *
+ * Restano fuori le nostre note interne (`internal_notes`, `valuation_note`),
+ * che sono ragionamenti nostri e non riguardano la trattativa, e tutto ciò
+ * che serve solo a noi: provenienza della campagna, token, stato del funnel.
+ */
 const COLONNE = [
   'id', 'first_name', 'last_name', 'phone', 'email',
   'city', 'province', 'postal_code',
   'vehicle_make', 'vehicle_model', 'vehicle_version', 'vehicle_year',
   'vehicle_km', 'vehicle_plate', 'vehicle_condition', 'vehicle_fuel',
-  'vehicle_transmission', 'form_answers',
+  'vehicle_transmission', 'vehicle_notes', 'form_answers',
+  // Quanto chiede e a quali condizioni: per chi deve trattare è
+  // l'informazione più importante dopo l'auto stessa.
+  'desired_price', 'minimum_price', 'sale_timing', 'willing_to_negotiate',
   'valuation_amount', 'assigned_at',
+  // Quando è arrivata la richiesta e quando ha chiesto di essere contattato:
+  // una richiesta di stamattina e una di tre settimane fa non si lavorano
+  // allo stesso modo.
+  'created_at', 'hot_at',
   'dealer_outcome', 'dealer_outcome_at', 'dealer_notes',
   'appointment_at', 'purchase_price',
 ].join(',');

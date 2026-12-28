@@ -568,6 +568,9 @@ function renderList() {
     if (lead.vehicle_km !== null && lead.vehicle_km !== undefined) parti.push(numero.format(lead.vehicle_km) + ' km');
     if (lead.city || lead.postal_code) parti.push([lead.postal_code, lead.city].filter(Boolean).join(' '));
     if (money(lead.valuation_amount)) parti.push('Valutata ' + money(lead.valuation_amount));
+    // Chi scorre l'elenco decide da qui quale richiesta aprire per prima:
+    // la cifra che il cliente ha in testa è il dato che orienta la scelta.
+    if (money(lead.desired_price)) parti.push('Chiede ' + money(lead.desired_price));
     if (lead.assigned_at) parti.push('Affidata il ' + dataBreve.format(new Date(lead.assigned_at)));
     meta.textContent = parti.join(' · ');
 
@@ -578,6 +581,15 @@ function renderList() {
 }
 
 /* ---------- Dettaglio ---------- */
+/** Il modulo salva "privato"/"azienda": qui va letto da una persona. */
+function etichettaVenditore(valore) {
+  if (!valore) return null;
+  const v = String(valore).toLowerCase();
+  if (v === 'privato') return 'Privato';
+  if (v === 'azienda' || v === 'business') return 'Azienda / partita IVA';
+  return String(valore);
+}
+
 function riga(k, v, href) {
   if (v === null || v === undefined || v === '') return null;
   const r = document.createElement('div');
@@ -619,17 +631,24 @@ function openDetail(id) {
   sub.textContent = auto(lead);
   body.append(h, sub);
 
-  if (lead.valuation_amount !== null && lead.valuation_amount !== undefined) {
+  // I due numeri che decidono se vale la pena muoversi, vicini e leggibili
+  // al primo sguardo invece che in fondo a un elenco.
+  const cifra = (etichettaTesto, valore, evidenzia) => {
+    if (valore === null || valore === undefined || !money(valore)) return;
     const off = document.createElement('div');
     off.className = 'offer-row';
     const etichetta = document.createElement('span');
-    etichetta.textContent = 'Valutazione comunicata al cliente';
-    const cifra = document.createElement('span');
-    cifra.className = 'amount';
-    cifra.textContent = money(lead.valuation_amount);
-    off.append(etichetta, cifra);
+    etichetta.textContent = etichettaTesto;
+    const num = document.createElement('span');
+    num.className = 'amount';
+    if (evidenzia) num.style.color = '#1F7A4D';
+    num.textContent = money(valore);
+    off.append(etichetta, num);
     body.appendChild(off);
-  }
+  };
+  cifra('Valutazione comunicata al cliente', lead.valuation_amount);
+  cifra('Il cliente chiede', lead.desired_price, true);
+  cifra('Sotto non scende', lead.minimum_price);
 
   if (lead.phone) {
     const chiama = document.createElement('a');
@@ -644,6 +663,9 @@ function openDetail(id) {
     riga('Telefono', lead.phone, lead.phone ? 'tel:' + lead.phone.replace(/[^+\d]/g, '') : null),
     riga('Email', lead.email, lead.email ? 'mailto:' + lead.email : null),
     riga('Zona', [lead.postal_code, lead.city, lead.province].filter(Boolean).join(' ')),
+    riga('Tipo di venditore', etichettaVenditore((lead.form_answers || {}).tipoVenditore)),
+    riga('Richiesta ricevuta il', quando(lead.created_at)),
+    riga('Ha chiesto di essere contattato il', quando(lead.hot_at)),
     riga('Affidata il', quando(lead.assigned_at)),
   ]);
   if (contatto) body.appendChild(contatto);
@@ -655,14 +677,30 @@ function openDetail(id) {
     riga('Targa', lead.vehicle_plate),
     riga('Alimentazione', lead.vehicle_fuel),
     riga('Cambio', lead.vehicle_transmission),
-    riga('Condizioni dichiarate', lead.vehicle_condition),
-    riga('Libretto', risposte.librettoManutenzione),
-    riga('Revisione', risposte.revisione),
-    riga('Incidenti', risposte.incidenti),
+    riga('Colore', risposte.coloreEsterno),
+    // vehicle_condition e condizioniGenerali contengono lo stesso valore:
+    // mostrarne uno solo evita una riga ripetuta.
+    riga('Condizioni dichiarate', lead.vehicle_condition || risposte.condizioniGenerali),
+    riga('Si guida', risposte.guidabile),
+    riga('Libretto di manutenzione', risposte.librettoManutenzione),
+    riga('Revisione in corso di validità', risposte.revisione),
+    riga('Incidenti dichiarati', risposte.incidenti),
     riga('Problemi meccanici', risposte.problemiMeccanici),
-    riga('Finanziamento in corso', risposte.leasing),
+    riga('Finanziamento o leasing in corso', risposte.leasing),
+    riga('Note del cliente', lead.vehicle_notes),
   ]);
   if (veicolo) body.appendChild(veicolo);
+
+  // Le cifre stanno già in cima alla scheda: qui restano le condizioni, che
+  // oggi il modulo non chiede ancora. Il blocco non compare finché non ci
+  // sono risposte, e comparirà da solo quando il modulo le raccoglierà.
+  const intenzioni = blocco('Condizioni di vendita', [
+    riga('Tempi di vendita', lead.sale_timing),
+    riga('Disposto a trattare',
+      lead.willing_to_negotiate === null || lead.willing_to_negotiate === undefined
+        ? null : (lead.willing_to_negotiate ? 'Sì' : 'No')),
+  ]);
+  if (intenzioni) body.appendChild(intenzioni);
 
   /* --- Esito --- */
   const b = document.createElement('div');

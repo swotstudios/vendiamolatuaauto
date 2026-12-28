@@ -25,6 +25,14 @@ function allowedEmails() {
     .filter(Boolean);
 }
 
+/** Quanto basta a riconoscere un indirizzo senza scriverlo per intero. */
+function maschera(email) {
+  const [nome, dominio] = String(email).split('@');
+  if (!dominio) return '???';
+  const inizio = nome.slice(0, 3);
+  return `${inizio}${'*'.repeat(Math.max(nome.length - 3, 0))}@${dominio}`;
+}
+
 function bearerToken(req) {
   const header = req.headers.authorization || '';
   const match = header.match(/^Bearer\s+(.+)$/i);
@@ -95,6 +103,15 @@ export async function requireAdmin(req) {
   const user = await requireUser(req);
   const email = (user.email || '').toLowerCase();
   if (!allowlist.includes(email)) {
+    // Un accesso rifiutato va lasciato a registro: serve a capire se è un
+    // tentativo altrui o un indirizzo nostro che manca dalla lista, che da
+    // fuori sono indistinguibili. Gli indirizzi sono mascherati perché un
+    // log non è il posto dove tenere dati di contatto in chiaro.
+    console.warn(
+      `[auth] accesso negato a ${maschera(email)}; ` +
+      `in ADMIN_EMAILS ci sono ${allowlist.length} indirizzi: ` +
+      `${allowlist.map(maschera).join(', ') || '(nessuno)'}`,
+    );
     throw new HttpError(403, 'Questo account non è autorizzato ad accedere alla dashboard');
   }
 

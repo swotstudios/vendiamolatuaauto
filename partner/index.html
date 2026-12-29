@@ -121,6 +121,19 @@
   .row .k { color: var(--muted); }
   .row .v { text-align: right; font-weight: 500; word-break: break-word; }
   .row .v a { color: var(--navy); }
+  .btn-copia {
+    flex: 0 0 auto;
+    border: 1px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-copia:hover { background: var(--navy); color: #fff; }
   .offer-row {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--navy); color: #fff; border-radius: var(--radius); padding: 14px 16px;
@@ -590,6 +603,50 @@ function etichettaVenditore(valore) {
   return String(valore);
 }
 
+/**
+ * Il riepilogo dell'auto con un tasto per copiarlo: chi deve farsi un'idea
+ * del prezzo lo incolla in un portale di annunci senza riscriverlo.
+ */
+function rigaCopiabile(etichetta, testo) {
+  if (!testo) return null;
+  const r = document.createElement('div');
+  r.className = 'row';
+  const ke = document.createElement('span'); ke.className = 'k'; ke.textContent = etichetta;
+  const ve = document.createElement('span'); ve.className = 'v';
+  ve.style.display = 'flex';
+  ve.style.alignItems = 'center';
+  ve.style.gap = '10px';
+  ve.style.flexWrap = 'wrap';
+  ve.style.justifyContent = 'flex-end';
+
+  const t = document.createElement('span');
+  t.textContent = testo;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-copia';
+  btn.textContent = 'Copia';
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(testo);
+    } catch (e) {
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      btn.textContent = 'Seleziona';
+      return;
+    }
+    btn.textContent = 'Copiato';
+    setTimeout(() => { btn.textContent = 'Copia'; }, 1600);
+  });
+
+  ve.append(t, btn);
+  r.append(ke, ve);
+  return r;
+}
+
 function riga(k, v, href) {
   if (v === null || v === undefined || v === '') return null;
   const r = document.createElement('div');
@@ -672,6 +729,7 @@ function openDetail(id) {
 
   const risposte = lead.form_answers || {};
   const veicolo = blocco('Veicolo', [
+    rigaCopiabile('Riepilogo', lead.vehicle_summary),
     riga('Marca e modello', auto(lead)),
     riga('Chilometraggio', lead.vehicle_km === null || lead.vehicle_km === undefined ? null : numero.format(lead.vehicle_km) + ' km'),
     riga('Targa', lead.vehicle_plate),

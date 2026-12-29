@@ -1598,8 +1598,63 @@ function renderContactSection(lead) {
   return s;
 }
 
+/**
+ * Il riepilogo che il database calcola da sé, con un tasto per copiarlo:
+ * serve a cercare quanto vale l'auto su un motore di ricerca o un portale
+ * di annunci senza doverlo ricomporre a mano ogni volta.
+ */
+function rigaRiepilogo(testo) {
+  const row = document.createElement('div');
+  row.className = 'prop';
+
+  const k = document.createElement('div');
+  k.className = 'prop-key';
+  k.textContent = 'Riepilogo';
+
+  const v = document.createElement('div');
+  v.className = 'prop-val';
+  v.style.display = 'flex';
+  v.style.alignItems = 'center';
+  v.style.gap = '10px';
+  v.style.flexWrap = 'wrap';
+
+  const testoEl = document.createElement('span');
+  testoEl.textContent = testo;
+  testoEl.style.flex = '1 1 auto';
+  testoEl.style.minWidth = '0';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn';
+  btn.style.padding = '4px 12px';
+  btn.style.fontSize = '13px';
+  btn.style.flex = '0 0 auto';
+  btn.textContent = 'Copia';
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(testo);
+    } catch (e) {
+      // Senza permesso per gli appunti resta la via di sempre: selezionare.
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(testoEl);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      btn.textContent = 'Seleziona e copia';
+      return;
+    }
+    btn.textContent = 'Copiato';
+    setTimeout(() => { btn.textContent = 'Copia'; }, 1600);
+  });
+
+  v.append(testoEl, btn);
+  row.append(k, v);
+  return row;
+}
+
 function renderVehicleSection(lead) {
   const s = section('Auto');
+  if (lead.vehicle_summary) s.appendChild(rigaRiepilogo(lead.vehicle_summary));
   s.append(
     propRow('Marca', lead.vehicle_make),
     propRow('Modello', lead.vehicle_model),

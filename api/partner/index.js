@@ -42,6 +42,9 @@ const COLONNE = [
   'vehicle_make', 'vehicle_model', 'vehicle_version', 'vehicle_year',
   'vehicle_km', 'vehicle_plate', 'vehicle_condition', 'vehicle_fuel',
   'vehicle_transmission', 'vehicle_notes', 'form_answers',
+  // Riga unica calcolata dal database, da copiare per cercare quanto
+  // vale l'auto su un portale di annunci.
+  'vehicle_summary',
   // Quanto chiede e a quali condizioni: per chi deve trattare è
   // l'informazione più importante dopo l'auto stessa.
   'desired_price', 'minimum_price', 'sale_timing', 'willing_to_negotiate',

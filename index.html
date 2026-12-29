@@ -924,6 +924,21 @@
     margin-top: 12px;
   }
   .wizard-field-grid .field { margin: 0; min-width: 0; }
+  .unit-row { display: flex; gap: 8px; min-width: 0; }
+  .unit-row input { flex: 1; min-width: 0; }
+  .unit-row select {
+    flex: 0 0 76px;
+    max-width: 76px;
+    min-width: 0;
+    font-family: var(--font-main);
+    font-size: 16px; /* sotto i 16px iPhone ingrandisce la pagina */
+    padding: 13px 8px;
+    border-radius: var(--radius-sm);
+    border: none;
+    outline: none;
+    background: #fff;
+    color: var(--color-secondary-text);
+  }
   .wizard-field-grid label { display: block; margin-bottom: 6px; }
   .wizard-question-hint {
     display: block;
@@ -2172,16 +2187,17 @@
       // Tre dati che stanno sulla stessa pagina del libretto. Facoltativi di
       // proposito: chi non ce l'ha sottomano tira a indovinare, e una
       // cilindrata inventata vale meno di una casella vuota.
-      { key: 'datiTecnici', type: 'fields', required: false,
-        question: 'Qualche dato tecnico, se lo conosci',
-        hint: 'Li trovi sul libretto di circolazione. Puoi anche saltarli.',
+      { key: 'datiTecnici', type: 'fields',
+        question: 'I dati tecnici della tua auto',
+        hint: 'Li trovi tutti sul libretto di circolazione.',
         fields: [
-          { key: 'versione', label: 'Versione o allestimento',
+          { key: 'versione', label: 'Versione o allestimento (facoltativo)',
             placeholder: 'Es. 1.6 TDI Comfortline', maxlength: 60, required: false },
           { key: 'cilindrata', label: 'Cilindrata (cm³)',
-            placeholder: 'Es. 1600', numeric: true, maxlength: 6, required: false },
-          { key: 'potenza', label: 'Potenza (CV o kW)',
-            placeholder: 'Es. 110 CV', maxlength: 20, required: false },
+            placeholder: 'Es. 1600', numeric: true, maxlength: 6 },
+          { key: 'potenza', label: 'Potenza',
+            placeholder: 'Es. 110', numeric: true, maxlength: 6,
+            unitKey: 'potenzaUnita', units: ['CV', 'kW'] },
         ] },
       { key: 'librettoManutenzione', question: 'Hai il libretto di manutenzione (o certificato digitale)?', options: ['Sì', 'No'] },
       { key: 'revisione', question: 'Hai fatto la revisione dell\'auto negli ultimi 6 mesi?', options: ['Sì', 'No', 'È già scaduta'] },
@@ -2263,7 +2279,32 @@
           saveState();
         });
         cell.appendChild(lab);
-        cell.appendChild(inp);
+
+        // Un numero che può essere letto in due unità non è un dato finché
+        // non si sa quale: cavalli e kilowatt stanno nello stesso punto del
+        // libretto e si confondono facilmente.
+        if (sub.units) {
+          var riga = document.createElement('div');
+          riga.className = 'unit-row';
+          var sel = document.createElement('select');
+          sel.setAttribute('data-subfield', sub.unitKey);
+          sub.units.forEach(function (u) {
+            var o = document.createElement('option');
+            o.value = u; o.textContent = u;
+            sel.appendChild(o);
+          });
+          sel.value = state['step' + stepNum][sub.unitKey] || sub.units[0];
+          state['step' + stepNum][sub.unitKey] = sel.value;
+          sel.addEventListener('change', function () {
+            state['step' + stepNum][sub.unitKey] = this.value;
+            saveState();
+          });
+          riga.appendChild(inp);
+          riga.appendChild(sel);
+          cell.appendChild(riga);
+        } else {
+          cell.appendChild(inp);
+        }
         grid.appendChild(cell);
       });
       wrap.appendChild(grid);
@@ -2753,6 +2794,10 @@
         field.fields.forEach(function (sub) {
           var input = wrap.querySelector('[data-subfield="' + sub.key + '"]');
           if (input && stepData[sub.key]) input.value = stepData[sub.key];
+          if (sub.unitKey && stepData[sub.unitKey]) {
+            var unit = wrap.querySelector('[data-subfield="' + sub.unitKey + '"]');
+            if (unit) unit.value = stepData[sub.unitKey];
+          }
         });
         return;
       }
@@ -2935,6 +2980,7 @@
         versione: state.step2.versione || null,
         cilindrata: state.step2.cilindrata || null,
         potenza: state.step2.potenza || null,
+        potenzaUnita: state.step2.potenzaUnita || null,
         guidabile: state.step2.guidabile || null,
         condizioniGenerali: state.step2.condizioniGenerali || null,
         problemiMeccanici: state.step2.problemiMeccanici || null,
